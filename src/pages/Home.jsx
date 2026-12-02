@@ -1,6 +1,7 @@
 import React from 'react';
 import Hero from '../sections/Hero';
 import AboutSection from '../sections/AboutSection';
+import TransformationSection from '../sections/TransformationSection';
 import ServicesSection from '../sections/ServicesSection';
 import TrainersSection from '../sections/TrainersSection';
 import PricingSection from '../sections/PricingSection';
@@ -37,6 +38,7 @@ export default function Home({ setActivePage }) {
         </div>
       </div>
       <AboutSection setActivePage={setActivePage} />
+      <TransformationSection />
       <ServicesSection />
       <TrainersSection />
       <PricingSection />

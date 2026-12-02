@@ -2,17 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import SectionTitle from '../components/SectionTitle';
 import { servicesData } from '../data/services';
 import { useLanguage } from '../LanguageContext';
-import profile1 from '../assets/profile1.png';
-import profile2 from '../assets/profile2.jfif';
-import profile3 from '../assets/profile3.png';
-import profile4 from '../assets/profile4.jfif';
-import profile5 from '../assets/profile5.png';
+
+import profile1 from '../assets/crossfit.Webp';
+import profile2 from '../assets/strength.jfif';
+import profile3 from '../assets/hiit.jfif';
+import profile4 from '../assets/boxing.jfif';
+import profile5 from '../assets/yoga.jfif';
 import crossfitIcon from '../assets/icons/crossfit.svg';
 import strengthIcon from '../assets/icons/strength.svg';
 import hiitIcon from '../assets/icons/hiit.svg';
 import boxingIcon from '../assets/icons/boxing.svg';
 import yogaIcon from '../assets/icons/yoga.svg';
-
 const serviceImages = [profile1, profile2, profile3, profile4, profile5];
 const serviceIcons = {
   crossfit: crossfitIcon,

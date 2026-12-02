@@ -117,6 +117,88 @@
   object-fit: cover;
 }
 
+/* Transformation Section */
+.transformation-section {
+  background-color: #111113;
+}
+.transformation-carousel {
+  width: 100%;
+  overflow: hidden;
+  margin-top: 40px;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.transformation-track {
+  display: flex;
+  width: max-content;
+  animation: transformation-scroll 42s linear infinite;
+}
+.transformation-carousel:hover .transformation-track {
+  animation-play-state: paused;
+}
+.transformation-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 18px;
+  padding-right: 18px;
+}
+.transformation-card {
+  width: 360px;
+  flex: 0 0 360px;
+}
+.transformation-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 430px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background-color: #0b0b0c;
+}
+.transformation-side {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.transformation-side + .transformation-side {
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+.transformation-side img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.transformation-side:first-child img {
+  filter: grayscale(0.55) contrast(0.9);
+}
+.transformation-label {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  min-width: 76px;
+  padding: 8px 10px;
+  transform: translateX(-50%);
+  background-color: var(--primary-color);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+}
+.transformation-label.after {
+  background-color: #fff;
+  color: #111113;
+}
+@keyframes transformation-scroll {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .transformation-track {
+    animation: none;
+  }
+}
+
 /* Services Section */
 .services-section .section-underline {
   display: none;
@@ -160,7 +242,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   animation: service-image-in 0.35s ease;
 }
 @keyframes service-image-in {

@@ -33,7 +33,6 @@ export default function Navbar({ activePage, setActivePage }) {
   const navLinks = [
     { name: 'Home', id: 'home' },
     { name: 'About', id: 'about' },
-    { name: 'Classes', id: 'classes' },
     { name: 'Trainers', id: 'trainers' },
     { name: 'Membership', id: 'membership' },
     { name: 'Contact', id: 'contact' }

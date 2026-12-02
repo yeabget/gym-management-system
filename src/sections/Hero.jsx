@@ -46,9 +46,6 @@ export default function Hero({ setActivePage }) {
           <Button variant="primary" size="lg" onClick={() => setActivePage('membership')}>
             {t('Get Started')}
           </Button>
-          <Button variant="outline" size="lg" onClick={() => setActivePage('classes')}>
-            {t('Explore Classes')}
-          </Button>
         </div>
       </div>
     </section>

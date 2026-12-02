@@ -153,6 +153,15 @@
     min-height: 260px;
   }
 
+  .transformation-card {
+    width: 300px;
+    flex-basis: 300px;
+  }
+
+  .transformation-compare {
+    height: 360px;
+  }
+
   .hero-buttons {
     flex-direction: column;
   }
