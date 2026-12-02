@@ -7,6 +7,26 @@ export default function ContactSection() {
   const { t } = useLanguage();
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const branches = [
+    {
+      name: 'Sarbet / Bisrate Gabriel Branch',
+      address: 'Lesotho St, around Bisrate Gabriel / Old Airport, near the South African Embassy and Zoma Museum.',
+      phone: '+251 92 286 3298',
+      phoneHref: '+251922863298'
+    },
+    {
+      name: 'Bole Branch',
+      address: 'Bole area, BL-03-655 Street / Bole Atlas.',
+      phone: '+251 91 300 4932 / 011 639 2624',
+      phoneHref: '+251913004932'
+    },
+    {
+      name: 'Summit Branch',
+      address: 'Summit area.',
+      phone: '011 650 8033',
+      phoneHref: '0116508033'
+    }
+  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -16,22 +36,20 @@ export default function ContactSection() {
 
   return (
     <section className="section contact-section">
-      <div className="container grid grid-2">
-        <div className="contact-info">
+      <div className="container">
+        <div className="contact-main-grid">
+          <div className="contact-info">
           <SectionTitle subtitle="GET IN TOUCH" title="START YOUR JOURNEY TODAY" />
           <p>{t('Have questions about membership, training programs, or scheduling a tour? Drop us a message!')}</p>
           <div className="info-item">
-            <strong>{t('Location')}:</strong> 742 Fitness Blvd, Suite 100
+            <strong>{t('Email')}:</strong> <a href="mailto:contact@sweatboxapg.com">contact@sweatboxapg.com</a>
           </div>
           <div className="info-item">
-            <strong>{t('Phone')}:</strong> (555) 019-2834
-          </div>
-          <div className="info-item">
-            <strong>{t('Email')}:</strong> support@apexfitgym.com
+            <strong>{t('Phone')}:</strong> <a href="tel:+251904888833">+251 90 488 8833</a>
           </div>
         </div>
 
-        <div className="contact-form-wrapper">
+          <div className="contact-form-wrapper">
           {submitted ? (
             <div className="success-msg">
               <h3>{t('Thank You!')}</h3>
@@ -80,6 +98,31 @@ export default function ContactSection() {
               </Button>
             </form>
           )}
+          </div>
+        </div>
+        <div className="branch-locations">
+          <h2>{t('BRANCH LOCATIONS & PHONE NUMBERS')}</h2>
+          <div className="branch-location-grid">
+            {branches.map((branch) => (
+              <article className="branch-location-card" key={branch.name}>
+                <h3>{t(branch.name)}</h3>
+                <p>{t(branch.address)}</p>
+                <p>
+                  <strong>{t('Phone')}:</strong>{' '}
+                  <a href={`tel:${branch.phoneHref}`}>{branch.phone}</a>
+                </p>
+              </article>
+            ))}
+          </div>
+          <div className="branch-map">
+            <iframe
+              title="Map showing SweatBox APG in Addis Ababa"
+              src="https://www.google.com/maps?q=SweatBox%20APG%20Addis%20Ababa&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
         </div>
       </div>
     </section>

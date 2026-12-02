@@ -25,11 +25,10 @@
   .programs-grid,
   .trainers-grid,
   .pricing-grid,
+  .day-pass-grid,
+  .branch-location-grid,
   .footer-container {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .pricing-card.popular {
-    transform: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hero-title {
     font-size: 48px;
@@ -65,9 +64,24 @@
   .programs-grid,
   .trainers-grid,
   .pricing-grid,
+  .day-pass-grid,
+  .branch-location-grid,
   .testimonials-grid,
   .footer-container {
     grid-template-columns: 1fr;
+  }
+
+  .contact-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pricing-carousel {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    gap: 8px;
+  }
+  .pricing-arrow {
+    width: 34px;
+    height: 34px;
   }
 
   .hero-title {

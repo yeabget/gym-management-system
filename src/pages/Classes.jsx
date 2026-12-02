@@ -1,5 +1,4 @@
 import React from 'react';
-import ProgramsSection from '../sections/ProgramsSection';
 import { useLanguage } from '../LanguageContext';
 
 export default function Classes() {
@@ -11,7 +10,6 @@ export default function Classes() {
         <h1>{t('FITNESS CLASSES')}</h1>
         <p>{t('Dynamic group sessions designed for all fitness levels.')}</p>
       </div>
-      <ProgramsSection />
     </div>
   );
 }

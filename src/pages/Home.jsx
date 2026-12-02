@@ -2,10 +2,8 @@ import React from 'react';
 import Hero from '../sections/Hero';
 import AboutSection from '../sections/AboutSection';
 import ServicesSection from '../sections/ServicesSection';
-import ProgramsSection from '../sections/ProgramsSection';
 import TrainersSection from '../sections/TrainersSection';
 import PricingSection from '../sections/PricingSection';
-import TestimonialsSection from '../sections/TestimonialsSection';
 import ContactSection from '../sections/ContactSection';
 import { useLanguage } from '../LanguageContext';
 
@@ -40,10 +38,8 @@ export default function Home({ setActivePage }) {
       </div>
       <AboutSection setActivePage={setActivePage} />
       <ServicesSection />
-      <ProgramsSection />
       <TrainersSection />
       <PricingSection />
-      <TestimonialsSection />
       <ContactSection />
     </div>
   );

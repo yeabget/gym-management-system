@@ -19,10 +19,23 @@ export default function Footer({ setActivePage }) {
           </h3>
           <p>{t('Transforming lives through elite training facilities, expert coaching, and a supportive fitness community.')}</p>
           <div className="social-links">
-            <a href="#instagram" aria-label="Instagram">IG</a>
-            <a href="#facebook" aria-label="Facebook">FB</a>
-            <a href="#twitter" aria-label="Twitter">TW</a>
-            <a href="#youtube" aria-label="YouTube">YT</a>
+            <a href="https://www.instagram.com/sweatboxapg/" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle className="social-icon-dot" cx="17.5" cy="6.5" r="1" />
+              </svg>
+            </a>
+            <a href="https://www.tiktok.com/@sweatboxapg" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M19.6 7.1a6.6 6.6 0 0 1-4.1-1.7v8.1a6.1 6.1 0 1 1-5.3-6.1v3.4a2.8 2.8 0 1 0 1.9 2.7V2h3.4c.2 2.1 1.7 3.8 4.1 4.1z" />
+              </svg>
+            </a>
+            <a href="https://m.facebook.com/100063940720079/about/" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.6 1.6-1.6h1.7V3.8c-.3 0-1.5-.1-2.8-.1-2.8 0-4.7 1.7-4.7 4.9V10H6.5v3h2.8v8z" />
+              </svg>
+            </a>
           </div>
         </div>
 
@@ -39,17 +52,32 @@ export default function Footer({ setActivePage }) {
 
         <div className="footer-col">
           <h4>{t('Working Hours')}</h4>
-          <p><strong>{t('Monday - Friday:')}</strong> 5:00 AM - 11:00 PM</p>
-          <p><strong>{t('Saturday:')}</strong> 6:00 AM - 10:00 PM</p>
-          <p><strong>{t('Sunday:')}</strong> 7:00 AM - 8:00 PM</p>
-          <p className="highlight">{t('24/7 Access for VIP Members')}</p>
+          <p>
+            <strong>{t('Sarbet / Bisrate Gabriel Branch')}</strong><br />
+            Monday–Saturday: 5:00 AM – 10:00 PM<br />
+            Sunday: 8:00 AM – 10:00 PM
+          </p>
+          <p>
+            <strong>{t('Bole Branch')}</strong><br />
+            Daily (Monday–Sunday): 5:00 AM – 10:00 PM
+          </p>
+          <p>
+            <strong>{t('Summit Branch')}</strong><br />
+            Generally 5:00 AM – 10:00 PM daily; hours may vary.
+          </p>
         </div>
 
         <div className="footer-col">
-          <h4>{t('Location & Contact')}</h4>
-          <p>📍 742 Fitness Blvd, Suite 100</p>
-          <p>📞 (555) 019-2834</p>
-          <p>✉️ info@apexfitgym.com</p>
+          <h4>{t('Location')}</h4>
+          <p>
+            <strong>{t('Sarbet / Bisrate Gabriel Branch')}</strong><br />
+            Lesotho St, around Bisrate Gabriel / Old Airport, near the South African Embassy and Zoma Museum.
+          </p>
+          <p>
+            <strong>{t('Bole Branch')}</strong><br />
+            Bole area, BL-03-655 Street / Bole Atlas.
+          </p>
+          <p><strong>{t('Summit Branch')}</strong></p>
         </div>
       </div>
 

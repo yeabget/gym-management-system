@@ -8,7 +8,7 @@ export default function About() {
 
   return (
     <div className="page-wrapper pt-nav">
-      <div className="page-header">
+      <div className="page-header about-page-header">
         <h1>{t('ABOUT SWEATBOX')}</h1>
         <p>{t('Dedicated to helping individuals achieve peak physical condition.')}</p>
       </div>
