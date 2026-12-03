@@ -8,6 +8,7 @@ import PricingSection from '../sections/PricingSection';
 import ContactSection from '../sections/ContactSection';
 import ScheduleSection from '../sections/ScheduleSection';
 import { useLanguage } from '../LanguageContext';
+import GallerySection from '../sections/GallerySection';
 
 export default function Home({ setActivePage }) {
   const { t } = useLanguage();
@@ -42,6 +43,7 @@ export default function Home({ setActivePage }) {
       <TransformationSection />
       <ServicesSection />
       <TrainersSection />
+      <GallerySection/>
       <PricingSection />
       <ScheduleSection/>
       <ContactSection />

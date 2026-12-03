@@ -5,7 +5,6 @@ import profile2 from '../assets/profile2.jfif';
 import profile3 from '../assets/profile3.png';
 import profile4 from '../assets/profile4.jfif';
 import profile5 from '../assets/profile5.png';
-import profile6 from '../assets/profile6.jfif';
 import profile7 from '../assets/profile7.jfif';
 import { useLanguage } from '../LanguageContext';
 

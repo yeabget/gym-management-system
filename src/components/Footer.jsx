@@ -31,7 +31,7 @@ export default function Footer({ setActivePage }) {
                 <path d="M19.6 7.1a6.6 6.6 0 0 1-4.1-1.7v8.1a6.1 6.1 0 1 1-5.3-6.1v3.4a2.8 2.8 0 1 0 1.9 2.7V2h3.4c.2 2.1 1.7 3.8 4.1 4.1z" />
               </svg>
             </a>
-            <a href="https://m.facebook.com/100063940720079/about/" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+            <a href="https://web.facebook.com/p/sweatboxapg-100063940720079/?_rdc=1&_rdr#" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.6 1.6-1.6h1.7V3.8c-.3 0-1.5-.1-2.8-.1-2.8 0-4.7 1.7-4.7 4.9V10H6.5v3h2.8v8z" />
               </svg>
