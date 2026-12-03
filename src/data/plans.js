@@ -61,6 +61,5 @@ export const dayPassesData = [
   { id: 'group-class-day-pass', name: 'Group Class Day Pass', price: '1,499' },
   { id: 'boxing-day-pass', name: 'Boxing / Kickboxing Day Pass', price: '1,799' },
   { id: 'kids-gymnastics-day-pass', name: 'Kids Gymnastics Day Pass', price: '699' },
-  { id: 'nutrition-consultation', name: 'Nutritional Consultation', price: '699' },
-  { id: 'medical-consultation', name: 'Medical / Clinical Consultation', price: '799' }
+  { id: 'nutrition-consultation', name: 'Nutritional Consultation', price: '699' }
 ];

@@ -9,7 +9,7 @@ import profile6 from '../assets/profile6.jfif';
 import profile7 from '../assets/profile7.jfif';
 import { useLanguage } from '../LanguageContext';
 
-const heroImages = [profile1, profile2, profile3, profile4, profile5, profile6, profile7];
+const heroImages = [profile1, profile3, profile5];
 
 export default function Hero({ setActivePage }) {
   const [activeImage, setActiveImage] = useState(0);
@@ -34,17 +34,20 @@ export default function Hero({ setActivePage }) {
           />
         ))}
       </div>
-      <div className="hero-overlay"></div>
+      <div className="hero-overlay" aria-hidden="true"></div>
       <div className="hero-content">
         <h1 className="hero-title">
-          {t('BUILD YOUR')} <span>{t('ULTIMATE')}</span> {t('BODY')}
+          {t('SWEATBOX')} <span>{t('GYM')}</span>
         </h1>
         <p className="hero-description">
-          {t('From high-intensity CrossFit and combat sports to personalized coaching and recovery—everything you need to hit your goals under one roof.')}
+          {t('Stay active. Train hard. Make every moment count.')}
         </p>
         <div className="hero-buttons">
           <Button variant="primary" size="lg" onClick={() => setActivePage('membership')}>
-            {t('Get Started')}
+            {t('Join Now')}
+          </Button>
+          <Button variant="outline" size="lg" onClick={() => setActivePage('trainers')}>
+            {t('Explore Class')}
           </Button>
         </div>
       </div>

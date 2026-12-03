@@ -6,9 +6,26 @@ import { useLanguage } from '../LanguageContext';
 export default function Navbar({ activePage, setActivePage }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
   const { language, setLanguage, t } = useLanguage();
   const languageSwitcherRef = useRef(null);
 
+  // Track scroll position to trigger transparent -> black navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close language dropdown on click outside or Escape
   useEffect(() => {
     if (!isLanguageOpen) return undefined;
 
@@ -45,7 +62,7 @@ export default function Navbar({ activePage, setActivePage }) {
   };
 
   return (
-    <nav className="navbar">
+    <nav className={`navbar ${isScrolled ? 'scrolled' : 'transparent'}`}>
       <div className="navbar-container">
         <div className="navbar-logo" onClick={() => handleNavClick('home')}>
           <img src={logo} alt={t('SweatBox Gym')} />
@@ -107,9 +124,6 @@ export default function Navbar({ activePage, setActivePage }) {
               </div>
             )}
           </div>
-          <button className="btn btn-primary nav-cta" onClick={() => handleNavClick('membership')}>
-            {t('Join Now')}
-          </button>
         </div>
 
         <button className="hamburger" onClick={() => setIsOpen(!isOpen)} aria-label={t('Toggle menu')}>

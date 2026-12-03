@@ -1,63 +1,193 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import SectionTitle from '../components/SectionTitle';
 import { trainersData } from '../data/trainers';
 import { useLanguage } from '../LanguageContext';
 
 export default function TrainersSection() {
   const { t } = useLanguage();
-  const [selectedBranch, setSelectedBranch] = useState('All');
-  const branches = ['All', 'Sarbet', 'Bole'];
-  const filteredTrainers = trainersData.filter((trainer) =>
-    selectedBranch === 'All' || trainer.branch.includes(selectedBranch)
-  );
+  const [hoveredId, setHoveredId] = useState(null);
+  const trackRef = useRef(null);
+
+  const handleScroll = (direction) => {
+    if (!trackRef.current) return;
+    const scrollAmount = trackRef.current.clientWidth * 0.75;
+    trackRef.current.scrollBy({
+      left: direction === 'left' ? -scrollAmount : scrollAmount,
+      behavior: 'smooth',
+    });
+  };
 
   return (
-    <section className="section trainers-section bg-dark">
-      <div className="container">
-        <SectionTitle subtitle="EXPERT TEAM" title="MEET OUR WORLD-CLASS COACHES" centered />
-        <div className="branch-filter" role="group" aria-label="Choose a branch">
-          {branches.map((branch) => (
-            <button
-              key={branch}
-              type="button"
-              className={`branch-filter-btn ${selectedBranch === branch ? 'active' : ''}`}
-              aria-pressed={selectedBranch === branch}
-              onClick={() => setSelectedBranch(branch)}
-            >
-              {branch}
-            </button>
-          ))}
-        </div>
-        <div className="trainers-grid">
-          {filteredTrainers.map((trainer) => (
-            <article key={trainer.id} className="trainer-card" tabIndex={0}>
-              <div className="trainer-image-box">
-                <img src={trainer.image} alt={trainer.name} />
-                <h3 className="trainer-name">{trainer.name}</h3>
-                <div className="trainer-overlay">
-                  <h3>{trainer.name}</h3>
-                  {(trainer.branch.includes('Sarbet') || trainer.branch === 'Bole') && (
-                    <span className="trainer-location">
-                      <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                      </svg>
-                      {trainer.branch}
-                    </span>
-                  )}
-                  <p className="trainer-role">{t(trainer.role)}</p>
-                  <p className="trainer-description">{t(trainer.bio)}</p>
-                  <ul className="trainer-specialties">
-                    {trainer.specialties.map((specialty) => (
-                      <li key={specialty}>{t(specialty)}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </article>
-          ))}
+    <section style={styles.section}>
+      <div style={styles.container}>
+        <SectionTitle
+          subtitle="Our Trainers"
+          title="The people behind the progress"
+          centered
+        />
+
+        {/* Carousel Wrapper + Scroll Buttons */}
+        <div style={styles.carouselWrapper}>
+          <button
+            type="button"
+            aria-label="Scroll trainers left"
+            onClick={() => handleScroll('left')}
+            style={{ ...styles.navBtn, ...styles.navBtnLeft }}
+          >
+            ‹
+          </button>
+
+          <div ref={trackRef} style={styles.trainersRow}>
+            {trainersData.map((trainer) => {
+              const isHovered = hoveredId === trainer.id;
+              return (
+                <article
+                  key={trainer.id}
+                  style={styles.trainerCard}
+                  tabIndex={0}
+                  onMouseEnter={() => setHoveredId(trainer.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                >
+                  <div style={styles.trainerImageBox}>
+                    <img
+                      src={trainer.image}
+                      alt={trainer.name}
+                      style={{
+                        ...styles.trainerImage,
+                        ...(isHovered ? styles.trainerImageHover : {}),
+                      }}
+                    />
+                  </div>
+                  <div style={styles.trainerInfo}>
+                    <h3 style={styles.trainerName}>{trainer.name}</h3>
+                    <p style={styles.trainerMeta}>
+                      <span>{t(trainer.role)}</span>
+                      {trainer.specialties && trainer.specialties[0] && (
+                        <>
+                          <span style={styles.dotSeparator}>•</span>
+                          <span>{t(trainer.specialties[0])}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Scroll trainers right"
+            onClick={() => handleScroll('right')}
+            style={{ ...styles.navBtn, ...styles.navBtnRight }}
+          >
+            ›
+          </button>
         </div>
       </div>
     </section>
   );
 }
+
+const styles = {
+  section: {
+    backgroundColor: '#0d0d0d',
+    color: '#ffffff',
+    padding: '60px 20px',
+    textAlign: 'center',
+  },
+  container: {
+    maxWidth: '1320px',
+    margin: '0 auto',
+  },
+  carouselWrapper: {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    marginTop: '36px',
+  },
+  trainersRow: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    gap: '20px',
+    overflowX: 'auto',
+    scrollBehavior: 'smooth',
+    scrollbarWidth: 'none', // Firefox
+    msOverflowStyle: 'none', // IE/Edge
+    width: '100%',
+    padding: '4px 2px',
+  },
+  navBtn: {
+    position: 'absolute',
+    top: '38%',
+    transform: 'translateY(-50%)',
+    zIndex: 2,
+    width: '42px',
+    height: '42px',
+    borderRadius: '50%',
+    border: '1px solid rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(13, 13, 13, 0.85)',
+    color: '#ffffff',
+    fontSize: '1.5rem',
+    lineHeight: 1,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    transition: 'all 0.25s ease',
+  },
+  navBtnLeft: {
+    left: '8px',
+  },
+  navBtnRight: {
+    right: '8px',
+  },
+  trainerCard: {
+    flex: '0 0 240px',
+    display: 'flex',
+    flexDirection: 'column',
+    textAlign: 'left',
+    outline: 'none',
+    cursor: 'pointer',
+  },
+  trainerImageBox: {
+    width: '100%',
+    aspectRatio: '3 / 4',
+    borderRadius: '12px',
+    overflow: 'hidden',
+    backgroundColor: '#1a1a1a',
+  },
+  trainerImage: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    transition: 'transform 0.4s ease',
+  },
+  trainerImageHover: {
+    transform: 'scale(1.04)',
+  },
+  trainerInfo: {
+    marginTop: '14px',
+  },
+  trainerName: {
+    fontSize: '1.05rem',
+    fontWeight: '600',
+    color: '#ffffff',
+    margin: '0 0 4px 0',
+  },
+  trainerMeta: {
+    fontSize: '0.75rem',
+    letterSpacing: '0.5px',
+    color: '#888888',
+    textTransform: 'uppercase',
+    margin: 0,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+  },
+  dotSeparator: {
+    fontSize: '0.6rem',
+    color: '#555555',
+  },
+};

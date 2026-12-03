@@ -3,8 +3,8 @@ import trainer3 from '../assets/3.jfif';
 import trainer4 from '../assets/4.jfif';
 import getachew from '../assets/getachew.jfif';
 import natnael from '../assets/nat.jpg';
-import profile1 from '../assets/profile1.png';
-import profile2 from '../assets/profile2.jfif';
+import profile1 from '../assets/t1.jfif';
+import profile2 from '../assets/ys.jfif';
 import profile3 from '../assets/profile3.png';
 import profile5 from '../assets/profile5.png';
 import profile7 from '../assets/profile7.jfif';
@@ -53,7 +53,7 @@ export const trainersData = [
     role: "Certified Personal Trainer",
     bio: "Certified personal trainer with 5+ years of coaching experience.",
     specialties: ["Personal Training", "Conditioning", "Fitness Coaching"],
-    image: profile5
+    image: profile1
   },
   {
     id: 6,

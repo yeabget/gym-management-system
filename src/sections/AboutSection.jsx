@@ -19,23 +19,10 @@ export default function AboutSection({ setActivePage }) {
         <div className="about-heading">
           <span className="about-eyebrow">{t('WELCOME TO SWEATBOX')}</span>
           <h2>{t('MORE THAN A GYM.')}<br />{t('BUILT AROUND YOU.')}</h2>
-          {setActivePage && (
-            <Button variant="primary" onClick={() => setActivePage('about')}>
-              {t('Discover Sweatbox')}
-            </Button>
-          )}
+         
         </div>
 
-        <div className="about-photo-strip" aria-hidden="true">
-          {galleryImages.map((image, index) => (
-            <img
-              key={image}
-              src={image}
-              alt=""
-              className={`about-gallery-image about-gallery-image-${index + 1}`}
-            />
-          ))}
-        </div>
+       
 
         <div className="about-story">
           <div className="about-story-content">

@@ -6,6 +6,7 @@ import ServicesSection from '../sections/ServicesSection';
 import TrainersSection from '../sections/TrainersSection';
 import PricingSection from '../sections/PricingSection';
 import ContactSection from '../sections/ContactSection';
+import ScheduleSection from '../sections/ScheduleSection';
 import { useLanguage } from '../LanguageContext';
 
 export default function Home({ setActivePage }) {
@@ -42,6 +43,7 @@ export default function Home({ setActivePage }) {
       <ServicesSection />
       <TrainersSection />
       <PricingSection />
+      <ScheduleSection/>
       <ContactSection />
     </div>
   );
