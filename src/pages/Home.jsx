@@ -10,11 +10,11 @@ import ScheduleSection from '../sections/ScheduleSection';
 import { useLanguage } from '../LanguageContext';
 import GallerySection from '../sections/GallerySection';
 
-export default function Home({ setActivePage }) {
+export default function Home({ setActivePage, onSelectPlan }) {
   const { t } = useLanguage();
 
   return (
-    <div className="page-home">
+    <div className="page-home" id="home">
       <Hero setActivePage={setActivePage} />
       <div
         className="home-marquee"
@@ -39,14 +39,27 @@ export default function Home({ setActivePage }) {
           ))}
         </div>
       </div>
-      <AboutSection setActivePage={setActivePage} />
+      <div id="about" className="scroll-target">
+        <AboutSection setActivePage={setActivePage} />
+      </div>
       <TransformationSection />
-      <ServicesSection />
-      <TrainersSection />
-      <GallerySection/>
-      <PricingSection />
+      <div id="classes" className="scroll-target">
+        <ServicesSection />
+      </div>
       <ScheduleSection/>
-      <ContactSection />
+      <div id="trainers" className="scroll-target">
+        <TrainersSection />
+      </div>
+      <div id="gallery" className="scroll-target">
+        <GallerySection />
+      </div>
+      <div id="membership" className="scroll-target">
+        <PricingSection onSelectPlan={onSelectPlan} />
+      </div>
+      
+      <div id="contact" className="scroll-target">
+        <ContactSection />
+      </div>
     </div>
   );
 }

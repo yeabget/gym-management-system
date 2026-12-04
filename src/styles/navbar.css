@@ -25,7 +25,7 @@
   padding: 0 48px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   box-sizing: border-box;
 }
 
@@ -47,6 +47,11 @@
   display: flex;
   align-items: center;
   gap: 32px;
+  margin-left: auto;
+}
+
+.language-switcher {
+  margin-left: 32px;
 }
 
 /* Bold, larger condensed uppercase links matching reference */
@@ -153,14 +158,32 @@
     gap: 18px;
   }
 
+  .language-switcher {
+    margin-left: 18px;
+  }
+
   .nav-link {
     font-size: 15px;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .navbar-container {
     padding: 0 20px;
+    justify-content: flex-start;
+  }
+
+  .navbar-logo {
+    margin-right: auto;
+  }
+
+  .nav-menu {
+    margin-left: 0;
+  }
+
+  .language-switcher {
+    margin-left: 0;
+    margin-right: 12px;
   }
 
   .navbar-logo img {

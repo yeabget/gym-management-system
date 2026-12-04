@@ -30,25 +30,26 @@ export default function TrainersSection() {
         <div style={styles.carouselWrapper}>
           <button
             type="button"
-            aria-label="Scroll trainers left"
+            aria-label={t('Scroll trainers left')}
             onClick={() => handleScroll('left')}
             style={{ ...styles.navBtn, ...styles.navBtnLeft }}
           >
             ‹
           </button>
 
-          <div ref={trackRef} style={styles.trainersRow}>
+          <div ref={trackRef} className="trainer-carousel-track" style={styles.trainersRow}>
             {trainersData.map((trainer) => {
               const isHovered = hoveredId === trainer.id;
               return (
                 <article
                   key={trainer.id}
+                  className="trainer-carousel-card"
                   style={styles.trainerCard}
                   tabIndex={0}
                   onMouseEnter={() => setHoveredId(trainer.id)}
                   onMouseLeave={() => setHoveredId(null)}
                 >
-                  <div style={styles.trainerImageBox}>
+                  <div className="trainer-carousel-image" style={styles.trainerImageBox}>
                     <img
                       src={trainer.image}
                       alt={trainer.name}
@@ -77,7 +78,7 @@ export default function TrainersSection() {
 
           <button
             type="button"
-            aria-label="Scroll trainers right"
+            aria-label={t('Scroll trainers right')}
             onClick={() => handleScroll('right')}
             style={{ ...styles.navBtn, ...styles.navBtnRight }}
           >

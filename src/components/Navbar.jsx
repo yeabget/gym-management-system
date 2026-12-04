@@ -50,7 +50,9 @@ export default function Navbar({ activePage, setActivePage }) {
   const navLinks = [
     { name: 'Home', id: 'home' },
     { name: 'About', id: 'about' },
+    { name: 'Services', id: 'classes' },
     { name: 'Trainers', id: 'trainers' },
+    { name: 'Gallery', id: 'gallery' },
     { name: 'Membership', id: 'membership' },
     { name: 'Contact', id: 'contact' }
   ];
@@ -58,7 +60,6 @@ export default function Navbar({ activePage, setActivePage }) {
   const handleNavClick = (id) => {
     setActivePage(id);
     setIsOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -78,52 +79,53 @@ export default function Navbar({ activePage, setActivePage }) {
               {t(link.name)}
             </button>
           ))}
-          <div className="language-switcher" ref={languageSwitcherRef}>
-            <button
-              type="button"
-              className="language-toggle"
-              aria-label={t('Select language')}
-              aria-haspopup="menu"
-              aria-expanded={isLanguageOpen}
-              onClick={() => setIsLanguageOpen((open) => !open)}
-            >
-              {language === 'en' ? 'EN' : 'አማ'}
-              <img
-                src={chevronDown}
-                className={`language-caret ${isLanguageOpen ? 'open' : ''}`}
-                alt=""
-                aria-hidden="true"
-              />
-            </button>
-            {isLanguageOpen && (
-              <div className="language-options" role="menu">
-                <button
-                  type="button"
-                  className={`language-option ${language === 'en' ? 'active' : ''}`}
-                  role="menuitemradio"
-                  aria-checked={language === 'en'}
-                  onClick={() => {
-                    setLanguage('en');
-                    setIsLanguageOpen(false);
-                  }}
-                >
-                  {t('English')}
-                </button>
-                <button
-                  type="button"
-                  className={`language-option ${language === 'am' ? 'active' : ''}`}
-                  role="menuitemradio"
-                  aria-checked={language === 'am'}
-                  onClick={() => {
-                    setLanguage('am');
-                    setIsLanguageOpen(false);
-                  }}
-                >
-                  {t('Amharic')}
-                </button>
-              </div>
-            )}
-          </div>
+        </div>
+
+        <div className="language-switcher" ref={languageSwitcherRef}>
+          <button
+            type="button"
+            className="language-toggle"
+            aria-label={t('Select language')}
+            aria-haspopup="menu"
+            aria-expanded={isLanguageOpen}
+            onClick={() => setIsLanguageOpen((open) => !open)}
+          >
+            {language === 'en' ? 'EN' : 'አማ'}
+            <img
+              src={chevronDown}
+              className={`language-caret ${isLanguageOpen ? 'open' : ''}`}
+              alt=""
+              aria-hidden="true"
+            />
+          </button>
+          {isLanguageOpen && (
+            <div className="language-options" role="menu">
+              <button
+                type="button"
+                className={`language-option ${language === 'en' ? 'active' : ''}`}
+                role="menuitemradio"
+                aria-checked={language === 'en'}
+                onClick={() => {
+                  setLanguage('en');
+                  setIsLanguageOpen(false);
+                }}
+              >
+                {t('English')}
+              </button>
+              <button
+                type="button"
+                className={`language-option ${language === 'am' ? 'active' : ''}`}
+                role="menuitemradio"
+                aria-checked={language === 'am'}
+                onClick={() => {
+                  setLanguage('am');
+                  setIsLanguageOpen(false);
+                }}
+              >
+                {t('Amharic')}
+              </button>
+            </div>
+          )}
         </div>
 
         <button className="hamburger" onClick={() => setIsOpen(!isOpen)} aria-label={t('Toggle menu')}>

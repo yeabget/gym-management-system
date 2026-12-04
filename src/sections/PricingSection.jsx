@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import SectionTitle from '../components/SectionTitle';
 import Button from '../components/Button';
+import { api } from '../api';
 import { dayPassesData, plansData } from '../data/plans';
 import { useLanguage } from '../LanguageContext';
 
@@ -165,6 +166,12 @@ const pricingSectionStyles = `
     justify-content: center;
     margin-top: 28px;
   }
+
+  @media (max-width: 768px) {
+    .pricing-grid > .pricing-card:nth-child(n + 2) {
+      display: none;
+    }
+  }
 `;
 
 function getPlanBullets(plan) {
@@ -271,19 +278,70 @@ function getDayPassBullets(pass) {
   ];
 }
 
-export default function PricingSection() {
+export default function PricingSection({ onSelectPlan }) {
   const { t } = useLanguage();
+  const [plans, setPlans] = useState(plansData);
+  const [dayPasses, setDayPasses] = useState(dayPassesData);
+  const [dataWarnings, setDataWarnings] = useState([]);
   const [selectedDuration, setSelectedDuration] = useState('3 Months');
   const [startIndex, setStartIndex] = useState(0);
   const [showAllDayPasses, setShowAllDayPasses] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+
+    const loadPricing = async () => {
+      const [plansResult, dayPassesResult] = await Promise.allSettled([
+        api.getPlans(),
+        api.getDayPasses()
+      ]);
+
+      if (!active) return;
+
+      const warnings = [];
+      if (plansResult.status === 'fulfilled' && Array.isArray(plansResult.value)) {
+        if (plansResult.value.length > 0) {
+          setPlans(plansResult.value);
+          setStartIndex(0);
+        } else {
+          warnings.push('No membership plans are saved in the database. Showing built-in prices.');
+        }
+      } else {
+        if (plansResult.status === 'rejected') {
+          console.error('Failed to load membership plans:', plansResult.reason);
+        }
+        warnings.push('Could not load live membership plans. Showing built-in prices.');
+      }
+
+      if (dayPassesResult.status === 'fulfilled' && Array.isArray(dayPassesResult.value)) {
+        if (dayPassesResult.value.length > 0) {
+          setDayPasses(dayPassesResult.value);
+        } else {
+          warnings.push('No day passes are saved in the database. Showing built-in prices.');
+        }
+      } else {
+        if (dayPassesResult.status === 'rejected') {
+          console.error('Failed to load day passes:', dayPassesResult.reason);
+        }
+        warnings.push('Could not load live day passes. Showing built-in prices.');
+      }
+
+      setDataWarnings(warnings);
+    };
+
+    loadPricing();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const visiblePlans = Array.from(
-    { length: Math.min(3, plansData.length) },
-    (_, offset) => plansData[(startIndex + offset) % plansData.length]
+    { length: Math.min(3, plans.length) },
+    (_, offset) => plans[(startIndex + offset) % plans.length]
   );
 
-  const hasMoreDayPasses = dayPassesData.length > 3;
-  const visibleDayPasses = showAllDayPasses ? dayPassesData : dayPassesData.slice(0, 3);
+  const hasMoreDayPasses = dayPasses.length > 3;
+  const visibleDayPasses = showAllDayPasses ? dayPasses : dayPasses.slice(0, 3);
   const durationOptions = ['3 Months', '6 Months', '12 Months'];
 
   return (
@@ -296,6 +354,10 @@ export default function PricingSection() {
           title={t('CHOOSE YOUR MEMBERSHIP')}
           centered
         />
+
+        {dataWarnings.map((warning) => (
+          <p className="api-status-message" role="status" key={warning}>{t(warning)}</p>
+        ))}
 
         <div className="duration-filter-wrapper">
           <div className="duration-filter" role="group" aria-label={t('Membership duration')}>
@@ -319,7 +381,7 @@ export default function PricingSection() {
             aria-label={t('Back')}
             aria-controls="pricing-plans-grid"
             onClick={() =>
-              setStartIndex((current) => (current - 1 + plansData.length) % plansData.length)
+              setStartIndex((current) => (current - 1 + plans.length) % plans.length)
             }
           >
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -332,6 +394,8 @@ export default function PricingSection() {
               const matchedPeriod =
                 plan.periods?.find((p) => p.duration === selectedDuration) ||
                 plan.periods?.[0];
+              const registrationDuration = matchedPeriod?.duration ?? selectedDuration;
+              const registrationPrice = matchedPeriod?.price ?? plan.price;
 
               const bullets = getPlanBullets(plan);
 
@@ -349,11 +413,11 @@ export default function PricingSection() {
 
                   <div className="plan-price-display">
                     <span className="price-amount">
-                      {t(matchedPeriod?.price ?? plan.price)}
+                      {t(registrationPrice)}
                     </span>
                     <span className="price-currency">ETB</span>
                     <span className="price-duration">
-                      / {t(matchedPeriod?.duration ?? selectedDuration)}
+                      / {t(registrationDuration)}
                     </span>
                   </div>
 
@@ -370,6 +434,14 @@ export default function PricingSection() {
                     <Button
                       variant={plan.isPopular ? 'primary' : 'outline'}
                       className="w-full"
+                      onClick={() =>
+                        onSelectPlan?.({
+                          type: 'membership',
+                          planName: plan.name,
+                          duration: registrationDuration,
+                          price: registrationPrice
+                        })
+                      }
                     >
                       {t('Select Plan')}
                     </Button>
@@ -385,7 +457,7 @@ export default function PricingSection() {
             aria-label={t('Next')}
             aria-controls="pricing-plans-grid"
             onClick={() =>
-              setStartIndex((current) => (current + 1) % plansData.length)
+              setStartIndex((current) => (current + 1) % plans.length)
             }
           >
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -426,7 +498,18 @@ export default function PricingSection() {
                 </ul>
 
                 <div className="card-btn-wrap">
-                  <Button variant="outline" className="w-full">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() =>
+                      onSelectPlan?.({
+                        type: 'dayPass',
+                        planName: pass.name,
+                        duration: pass.id === 'nutrition-consultation' ? 'One-time' : '1 Day',
+                        price: pass.price
+                      })
+                    }
+                  >
                     {t('Select Plan')}
                   </Button>
                 </div>
@@ -443,7 +526,7 @@ export default function PricingSection() {
             >
               {showAllDayPasses
                 ? t('Show Less')
-                : `${t('Show All')} (${dayPassesData.length})`}
+                : `${t('Show All')} (${dayPasses.length})`}
             </Button>
           </div>
         )}

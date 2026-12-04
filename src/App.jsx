@@ -1,42 +1,69 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import { LanguageProvider } from './LanguageProvider';
-
 import Home from './pages/Home';
-import About from './pages/About';
-import Membership from './pages/Membership';
-import Trainers from './pages/Trainers';
-import Classes from './pages/Classes';
-import Contact from './pages/Contact';
+import RegistrationPage from './pages/Registration';
 
 export default function App() {
   const [activePage, setActivePage] = useState('home');
+  const [currentPage, setCurrentPage] = useState('home');
+  const [registrationSelection, setRegistrationSelection] = useState(null);
+  const [pendingSection, setPendingSection] = useState(null);
 
-  const renderPage = () => {
-    switch (activePage) {
-      case 'about':
-        return <About />;
-      case 'membership':
-        return <Membership />;
-      case 'trainers':
-        return <Trainers />;
-      case 'classes':
-        return <Classes />;
-      case 'contact':
-        return <Contact />;
-      case 'home':
-      default:
-        return <Home setActivePage={setActivePage} />;
+  const navigateToSection = (id) => {
+    setActivePage(id);
+
+    if (currentPage === 'home') {
+      setPendingSection(null);
+      if (id === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }
+      return;
     }
+
+    setCurrentPage('home');
+    setPendingSection(id);
+  };
+
+  useEffect(() => {
+    if (currentPage !== 'home' || !pendingSection) return;
+
+    if (pendingSection === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      document.getElementById(pendingSection)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [currentPage, pendingSection]);
+
+  const openRegistration = (selection) => {
+    setRegistrationSelection(selection);
+    setActivePage('membership');
+    setPendingSection(null);
+    setCurrentPage('registration');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <LanguageProvider>
       <div className="app">
-        <Navbar activePage={activePage} setActivePage={setActivePage} />
-        <main className="main-content">{renderPage()}</main>
-        <Footer setActivePage={setActivePage} />
+        <Navbar activePage={activePage} setActivePage={navigateToSection} />
+        <main className="main-content">
+          {currentPage === 'registration' ? (
+            <RegistrationPage
+              selection={registrationSelection}
+              onBack={() => navigateToSection('membership')}
+            />
+          ) : (
+            <Home
+              setActivePage={navigateToSection}
+              onSelectPlan={openRegistration}
+            />
+          )}
+        </main>
+        <Footer setActivePage={navigateToSection} />
       </div>
     </LanguageProvider>
   );

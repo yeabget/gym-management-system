@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import SectionTitle from '../components/SectionTitle';
+import { api } from '../api';
 import { useLanguage } from '../LanguageContext';
 import profile1 from '../assets/g9.jpg';
 import profile2 from '../assets/g10.jpg';
@@ -19,7 +20,7 @@ const galleryStyles = `
 
   .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 24px;
   }
 
@@ -42,6 +43,10 @@ const galleryStyles = `
 
   .gallery-item:hover .gallery-image {
     transform: scale(1.05);
+  }
+
+  .gallery-see-more {
+    display: none;
   }
 
   /* Lightbox Modal */
@@ -135,6 +140,24 @@ const galleryStyles = `
   }
 
   @media (max-width: 768px) {
+    .gallery-grid:not(.expanded) .gallery-item:nth-child(n + 4) {
+      display: none;
+    }
+
+    .gallery-see-more {
+      display: block;
+      width: fit-content;
+      margin: 24px auto 0;
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--primary-color, #ffb800);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .lightbox-prev { left: 10px; }
     .lightbox-next { right: 10px; }
   }
@@ -187,17 +210,51 @@ const galleryItemsData = [
 
 export default function GallerySection() {
   const { t } = useLanguage();
+  const [galleryItems, setGalleryItems] = useState(galleryItemsData);
+  const [galleryWarning, setGalleryWarning] = useState('');
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [showAllImages, setShowAllImages] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadGallery = async () => {
+      try {
+        const items = await api.getGallery();
+        if (!Array.isArray(items) || items.length === 0) {
+          if (active) {
+            setGalleryWarning('No gallery images are saved in the database. Showing built-in images.');
+          }
+          return;
+        }
+
+        if (active) {
+          setGalleryItems(items);
+          setGalleryWarning('');
+        }
+      } catch (error) {
+        console.error('Failed to load gallery images:', error);
+        if (active) {
+          setGalleryWarning('Could not load live gallery images. Showing built-in images.');
+        }
+      }
+    };
+
+    loadGallery();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleNext = () => {
-    setLightboxIndex((prev) => (prev + 1) % galleryItemsData.length);
+    setLightboxIndex((prev) => (prev + 1) % galleryItems.length);
   };
 
   const handlePrev = () => {
-    setLightboxIndex((prev) => (prev - 1 + galleryItemsData.length) % galleryItemsData.length);
+    setLightboxIndex((prev) => (prev - 1 + galleryItems.length) % galleryItems.length);
   };
 
-  const activeLightboxItem = lightboxIndex !== null ? galleryItemsData[lightboxIndex] : null;
+  const activeLightboxItem = lightboxIndex !== null ? galleryItems[lightboxIndex] : null;
 
   return (
     <section className="section gallery-section">
@@ -210,9 +267,13 @@ export default function GallerySection() {
           centered
         />
 
+        {galleryWarning && (
+          <p className="api-status-message" role="status">{t(galleryWarning)}</p>
+        )}
+
         {/* Gallery Grid */}
-        <div className="gallery-grid">
-          {galleryItemsData.map((item, idx) => (
+        <div id="gallery-grid" className={`gallery-grid ${showAllImages ? 'expanded' : ''}`}>
+          {galleryItems.map((item, idx) => (
             <div
               key={item.id}
               className="gallery-item"
@@ -220,13 +281,24 @@ export default function GallerySection() {
             >
               <img
                 src={item.image}
-                alt={item.title}
+                alt={item.title ? t(item.title) : t('SweatBox Gym')}
                 className="gallery-image"
                 loading="lazy"
               />
             </div>
           ))}
         </div>
+        {galleryItems.length > 3 && (
+          <button
+            type="button"
+            className="gallery-see-more"
+            aria-controls="gallery-grid"
+            aria-expanded={showAllImages}
+            onClick={() => setShowAllImages((showingAll) => !showingAll)}
+          >
+            {t(showAllImages ? 'Show Less' : 'See More')}
+          </button>
+        )}
 
         {/* Lightbox Modal */}
         {activeLightboxItem && (
@@ -252,13 +324,13 @@ export default function GallerySection() {
 
               <img
                 src={activeLightboxItem.image}
-                alt={activeLightboxItem.title}
+                alt={activeLightboxItem.title ? t(activeLightboxItem.title) : t('SweatBox Gym')}
                 className="lightbox-img"
               />
 
               <div className="lightbox-caption">
-                <h4>{t(activeLightboxItem.title)}</h4>
-                <p>{t(activeLightboxItem.description)}</p>
+                {activeLightboxItem.title && <h4>{t(activeLightboxItem.title)}</h4>}
+                {activeLightboxItem.description && <p>{t(activeLightboxItem.description)}</p>}
               </div>
 
               <button

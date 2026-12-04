@@ -26,6 +26,8 @@ export default function ServicesSection() {
   const { t } = useLanguage();
   const [activeService, setActiveService] = useState(0);
   const serviceItems = useRef([]);
+  const serviceNumber = String(activeService + 1).padStart(2, '0');
+  const serviceCount = String(servicesData.length).padStart(2, '0');
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined;
@@ -51,8 +53,6 @@ export default function ServicesSection() {
   }, []);
 
   const currentService = servicesData[activeService];
-  const serviceNumber = String(activeService + 1).padStart(2, '0');
-  const serviceCount = String(servicesData.length).padStart(2, '0');
 
   return (
     <section className="section services-section bg-dark">
@@ -89,6 +89,13 @@ export default function ServicesSection() {
                 <span className="service-item-number">
                   {String(index + 1).padStart(2, '0')} / {serviceCount}
                 </span>
+                <img
+                  className="service-item-image"
+                  src={serviceImages[index]}
+                  alt={t(service.title)}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <img className="service-icon" src={serviceIcons[service.id]} alt="" aria-hidden="true" />
                 <h3>{t(service.title)}</h3>
                 <p>{t(service.description)}</p>

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import SectionTitle from '../components/SectionTitle';
 import Button from '../components/Button';
+import { api } from '../api';
 import { useLanguage } from '../LanguageContext';
 
 export default function ContactSection() {
   const { t } = useLanguage();
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
   const branches = [
     {
       name: 'Sarbet / Bisrate Gabriel Branch',
@@ -28,10 +31,27 @@ export default function ContactSection() {
     }
   ];
 
-  const handleSubmit = (e) => {
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((current) => ({ ...current, [name]: value }));
+    setSubmissionError('');
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setFormData({ name: '', email: '', phone: '', message: '' });
+    setIsSubmitting(true);
+    setSubmissionError('');
+
+    try {
+      await api.createInquiry(formData);
+      setSubmitted(true);
+      setFormData({ name: '', email: '', phone: '', message: '' });
+    } catch (error) {
+      console.error('Inquiry request failed:', error);
+      setSubmissionError('Could not send your message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -51,51 +71,62 @@ export default function ContactSection() {
 
           <div className="contact-form-wrapper">
           {submitted ? (
-            <div className="success-msg">
+            <div className="success-msg" role="status">
               <h3>{t('Thank You!')}</h3>
               <p>{t('Your message has been received. Our team will contact you within 24 hours.')}</p>
               <Button onClick={() => setSubmitted(false)}>{t('Send Another Message')}</Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="contact-form">
+              {submissionError && (
+                <p className="contact-form-error" role="alert">{t(submissionError)}</p>
+              )}
               <div className="form-group">
                 <input
                   type="text"
+                  name="name"
                   placeholder={t('Your Full Name')}
                   required
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={handleChange}
                 />
               </div>
               <div className="form-group">
                 <input
                   type="email"
+                  name="email"
                   placeholder={t('Email Address')}
                   required
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={handleChange}
                 />
               </div>
               <div className="form-group">
                 <input
                   type="tel"
+                  name="phone"
                   placeholder={t('Phone Number')}
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  onChange={handleChange}
                 />
               </div>
               <div className="form-group">
                 <textarea
                   rows="4"
+                  name="message"
                   placeholder={t('How can we help you?')}
                   required
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  onChange={handleChange}
                 ></textarea>
               </div>
-              <Button type="submit" variant="primary" className="w-full">
-                {t('Submit Request')}
-              </Button>
+              <button
+                type="submit"
+                className="btn btn-primary w-full"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? t('Sending...') : t('Submit Request')}
+              </button>
             </form>
           )}
           </div>
@@ -116,7 +147,7 @@ export default function ContactSection() {
           </div>
           <div className="branch-map">
             <iframe
-              title="Map showing SweatBox APG in Addis Ababa"
+              title={t('Map showing SweatBox APG in Addis Ababa')}
               src="https://www.google.com/maps?q=SweatBox%20APG%20Addis%20Ababa&output=embed"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

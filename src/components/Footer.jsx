@@ -7,7 +7,6 @@ export default function Footer({ setActivePage }) {
 
   const navigate = (id) => {
     setActivePage(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -44,7 +43,7 @@ export default function Footer({ setActivePage }) {
           <ul>
             <li><button onClick={() => navigate('home')}>{t('Home')}</button></li>
             <li><button onClick={() => navigate('about')}>{t('About Us')}</button></li>
-            <li><button onClick={() => navigate('classes')}>{t('Classes')}</button></li>
+            <li><button onClick={() => navigate('classes')}>{t('Services')}</button></li>
             <li><button onClick={() => navigate('trainers')}>{t('Our Trainers')}</button></li>
             <li><button onClick={() => navigate('membership')}>{t('Membership')}</button></li>
           </ul>
@@ -54,16 +53,16 @@ export default function Footer({ setActivePage }) {
           <h4>{t('Working Hours')}</h4>
           <p>
             <strong>{t('Sarbet / Bisrate Gabriel Branch')}</strong><br />
-            Monday–Saturday: 5:00 AM – 10:00 PM<br />
-            Sunday: 8:00 AM – 10:00 PM
+            {t('Monday–Saturday: 5:00 AM – 10:00 PM')}<br />
+            {t('Sunday: 8:00 AM – 10:00 PM')}
           </p>
           <p>
             <strong>{t('Bole Branch')}</strong><br />
-            Daily (Monday–Sunday): 5:00 AM – 10:00 PM
+            {t('Daily (Monday–Sunday): 5:00 AM – 10:00 PM')}
           </p>
           <p>
             <strong>{t('Summit Branch')}</strong><br />
-            Generally 5:00 AM – 10:00 PM daily; hours may vary.
+            {t('Generally 5:00 AM – 10:00 PM daily; hours may vary.')}
           </p>
         </div>
 
@@ -71,11 +70,11 @@ export default function Footer({ setActivePage }) {
           <h4>{t('Location')}</h4>
           <p>
             <strong>{t('Sarbet / Bisrate Gabriel Branch')}</strong><br />
-            Lesotho St, around Bisrate Gabriel / Old Airport, near the South African Embassy and Zoma Museum.
+            {t('Lesotho St, around Bisrate Gabriel / Old Airport, near the South African Embassy and Zoma Museum.')}
           </p>
           <p>
             <strong>{t('Bole Branch')}</strong><br />
-            Bole area, BL-03-655 Street / Bole Atlas.
+            {t('Bole area, BL-03-655 Street / Bole Atlas.')}
           </p>
           <p><strong>{t('Summit Branch')}</strong></p>
         </div>

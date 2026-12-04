@@ -17,10 +17,6 @@
     height: 280px;
   }
 
-  .services-scroll-layout {
-    gap: 32px;
-  }
-
   .grid-2,
   .programs-grid,
   .trainers-grid,
@@ -35,31 +31,46 @@
   }
 }
 
-@media (max-width: 768px) {
-  .navbar-logo {
-    margin-left: 24px;
-  }
-
+@media (max-width: 960px) {
   .hamburger {
     display: flex;
+    position: relative;
+    z-index: 1001;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 8px;
   }
 
   .nav-menu {
     position: fixed;
-    top: 80px;
-    left: -100%;
+    top: 90px;
+    left: 0;
     width: 100%;
-    height: calc(100vh - 80px);
+    height: calc(100vh - 90px);
+    height: calc(100dvh - 90px);
+    overflow-y: auto;
     background-color: var(--bg-dark);
     flex-direction: column;
-    justify-content: center;
-    transition: var(--transition);
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 24px 20px;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
   }
 
   .nav-menu.active {
-    left: 0;
+    transform: translateX(0);
   }
 
+  .nav-link {
+    padding: 10px 12px;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 768px) {
   .grid-2,
   .programs-grid,
   .trainers-grid,
@@ -86,6 +97,35 @@
 
   .hero-title {
     font-size: 36px;
+  }
+
+  .section {
+    padding: 60px 0;
+  }
+
+  .section-title-wrapper {
+    margin-bottom: 36px;
+  }
+
+  .section-subtitle {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .section-main-title {
+    font-size: clamp(26px, 6vw, 34px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .home-marquee {
+    padding: 14px 0;
+    font-size: clamp(14px, 4vw, 18px);
+  }
+
+  .home-marquee-group {
+    gap: 18px;
+    padding-right: 18px;
   }
 
   .about-section {
@@ -136,33 +176,274 @@
     height: min(420px, 80vw);
   }
 
+  .services-list {
+    display: block;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
   .services-scroll-layout {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 0;
   }
 
   .services-visual {
-    top: 84px;
-  }
-
-  .services-visual-frame {
-    aspect-ratio: 16 / 10;
+    display: none;
   }
 
   .service-item {
-    min-height: 260px;
+    min-height: 0;
+    padding: 24px 0;
+    opacity: 1;
+  }
+
+  .service-item-image {
+    display: block;
+  }
+
+  .service-item h3 {
+    font-size: clamp(20px, 5vw, 24px);
+  }
+
+  .service-item-image {
+    max-height: 200px;
   }
 
   .transformation-card {
-    width: 300px;
-    flex-basis: 300px;
+    width: min(300px, calc(100vw - 40px));
+    flex-basis: min(300px, calc(100vw - 40px));
   }
 
   .transformation-compare {
-    height: 360px;
+    height: min(360px, 105vw);
   }
 
   .hero-buttons {
     flex-direction: column;
+    align-items: center;
+  }
+
+  .pricing-carousel {
+    gap: 6px;
+  }
+
+  .branch-location-card,
+  .pricing-card,
+  .day-pass-card {
+    min-width: 0;
+  }
+
+  .branch-location-card p,
+  .footer-col p {
+    overflow-wrap: anywhere;
+  }
+
+  .branch-map iframe {
+    height: 340px;
+  }
+
+  .schedule-topbar {
+    align-items: stretch;
+  }
+
+  .branch-meta {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .navbar-container {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .navbar-logo img {
+    width: 170px;
+    height: 60px;
+  }
+
+  .hero {
+    min-height: 520px;
+    padding: 100px 16px 28px;
+  }
+
+  .hero-content {
+    margin-top: 0;
+  }
+
+  .hero-title {
+    font-size: clamp(30px, 10vw, 40px);
+    line-height: 1.08;
+    letter-spacing: 1px;
+  }
+
+  .hero-description {
+    max-width: 34ch;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .hero-buttons {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .hero-buttons .btn {
+    min-width: 0;
+    max-width: 280px;
+    padding: 14px 20px;
+    font-size: 16px;
+  }
+
+  .section {
+    padding: 52px 0;
+  }
+
+  .about-heading h2 {
+    font-size: clamp(30px, 9vw, 42px);
+  }
+
+  .about-story-content h3 {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .about-story-content p {
+    font-size: 14px;
+  }
+
+  .section-title-wrapper {
+    margin-bottom: 30px;
+  }
+
+  .pricing-carousel {
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 4px;
+  }
+
+  .pricing-arrow {
+    width: 30px;
+    height: 30px;
+  }
+
+  .duration-filter {
+    width: 100%;
+  }
+
+  .duration-btn {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .pricing-card {
+    padding: 26px 18px;
+  }
+
+  .plan-note {
+    min-height: 0;
+  }
+
+  .day-pass-card,
+  .branch-location-card {
+    padding: 18px;
+  }
+
+  .day-pass-description {
+    text-align: left;
+  }
+
+  .day-pass-note {
+    text-align: left;
+  }
+
+  .timetable-row {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .slot-days {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .slot-day-pill {
+    width: 30px;
+    height: 24px;
+    font-size: 10px;
+  }
+
+  .branch-pill {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .branch-map iframe {
+    height: 280px;
+  }
+
+  .contact-info .section-main-title,
+  .branch-locations h2 {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+
+  .footer {
+    padding-top: 44px;
+  }
+
+  .footer-container {
+    gap: 28px;
+  }
+
+  .footer-logo img {
+    width: min(220px, 100%);
+  }
+
+  .footer-bottom {
+    padding-right: 16px;
+    padding-left: 16px;
+    font-size: 12px;
+  }
+
+  .lightbox-nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .trainer-carousel-track {
+    scroll-snap-type: x mandatory;
+  }
+
+  .trainer-carousel-card {
+    flex: 0 0 100% !important;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 360px) {
+  .navbar-logo img {
+    width: min(150px, calc(100vw - 162px));
+    height: 54px;
+  }
+
+  .nav-menu {
+    gap: 14px;
+    padding: 20px 16px;
+  }
+
+  .hero-description {
+    letter-spacing: 0.5px;
+  }
+
+  .pricing-carousel {
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+  }
+
+  .pricing-arrow {
+    width: 28px;
+    height: 28px;
   }
 }

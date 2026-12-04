@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import SectionTitle from '../components/SectionTitle';
 import Button from '../components/Button';
+import { api } from '../api';
 import { useLanguage } from '../LanguageContext';
 
 const scheduleSectionStyles = `
@@ -276,8 +277,38 @@ const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export default function ScheduleSection() {
   const { t } = useLanguage();
   const [activeBranch, setActiveBranch] = useState('bole');
+  const [liveSchedules, setLiveSchedules] = useState({});
+  const [failedBranches, setFailedBranches] = useState({});
 
-  const currentBranch = scheduleData[activeBranch];
+  useEffect(() => {
+    let active = true;
+
+    const loadSchedule = async () => {
+      try {
+        const schedule = await api.getSchedule(activeBranch);
+        if (!schedule || !Array.isArray(schedule.slots) || schedule.slots.length === 0) {
+          throw new Error('The schedule response is empty or has an invalid shape.');
+        }
+
+        if (active) {
+          setLiveSchedules((current) => ({ ...current, [activeBranch]: schedule }));
+          setFailedBranches((current) => ({ ...current, [activeBranch]: false }));
+        }
+      } catch (error) {
+        console.error(`Failed to load the ${activeBranch} schedule:`, error);
+        if (active) {
+          setFailedBranches((current) => ({ ...current, [activeBranch]: true }));
+        }
+      }
+    };
+
+    loadSchedule();
+    return () => {
+      active = false;
+    };
+  }, [activeBranch]);
+
+  const currentBranch = liveSchedules[activeBranch] || scheduleData[activeBranch];
 
   return (
     <section className="section schedule-section">
@@ -289,6 +320,12 @@ export default function ScheduleSection() {
           title={t('RECURRING CLASS SLOTS')}
           centered
         />
+
+        {failedBranches[activeBranch] && (
+          <p className="api-status-message" role="status">
+            {t('Could not load the live schedule. Showing the built-in schedule.')}
+          </p>
+        )}
 
         <div className="schedule-topbar">
           <div className="branch-pills" role="tablist" aria-label={t('Gym branches')}>
@@ -352,7 +389,7 @@ export default function ScheduleSection() {
                     key={day}
                     className={`slot-day-pill ${slot.days.includes(day) ? 'active' : ''}`}
                   >
-                    {day[0]}
+                    {t(day).slice(0, 1)}
                   </span>
                 ))}
               </div>
