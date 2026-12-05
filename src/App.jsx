@@ -4,8 +4,17 @@ import Footer from './components/Footer';
 import { LanguageProvider } from './LanguageProvider';
 import Home from './pages/Home';
 import RegistrationPage from './pages/Registration';
+import AdminDashboard from './dashboard/AdminDashboard';
+import MemberDashboard from './dashboard/MemberDashboard';
 
 export default function App() {
+  const route = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (route === '/admin') return <AdminDashboard />;
+  if (route === '/member') return <MemberDashboard />;
+  return <PublicSite />;
+}
+
+function PublicSite() {
   const [activePage, setActivePage] = useState('home');
   const [currentPage, setCurrentPage] = useState('home');
   const [registrationSelection, setRegistrationSelection] = useState(null);
@@ -29,12 +38,14 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (currentPage !== 'home' || !pendingSection) return;
+    if (currentPage !== 'home') return;
+    const section = pendingSection || decodeURIComponent(window.location.hash.slice(1));
+    if (!section) return;
 
-    if (pendingSection === 'home') {
+    if (section === 'home') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      document.getElementById(pendingSection)?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [currentPage, pendingSection]);
 

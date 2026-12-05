@@ -6,6 +6,7 @@ export const amharicTranslations = {
   Classes: 'ክፍሎች',
   Trainers: 'አሰልጣኞች',
   Membership: 'አባልነት',
+  'Member Portal': 'የአባል ፖርታል',
   Contact: 'ያግኙን',
   'Join Now': 'አሁኑኑ ይቀላቀሉ',
   'Toggle menu': 'ምናሌውን ይክፈቱ',

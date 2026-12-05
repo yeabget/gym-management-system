@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import SectionTitle from '../components/SectionTitle';
-import { api } from '../api';
 import { useLanguage } from '../LanguageContext';
 import profile1 from '../assets/g9.jpg';
 import profile2 from '../assets/g10.jpg';
@@ -210,41 +209,9 @@ const galleryItemsData = [
 
 export default function GallerySection() {
   const { t } = useLanguage();
-  const [galleryItems, setGalleryItems] = useState(galleryItemsData);
-  const [galleryWarning, setGalleryWarning] = useState('');
+  const galleryItems = galleryItemsData;
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [showAllImages, setShowAllImages] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    const loadGallery = async () => {
-      try {
-        const items = await api.getGallery();
-        if (!Array.isArray(items) || items.length === 0) {
-          if (active) {
-            setGalleryWarning('No gallery images are saved in the database. Showing built-in images.');
-          }
-          return;
-        }
-
-        if (active) {
-          setGalleryItems(items);
-          setGalleryWarning('');
-        }
-      } catch (error) {
-        console.error('Failed to load gallery images:', error);
-        if (active) {
-          setGalleryWarning('Could not load live gallery images. Showing built-in images.');
-        }
-      }
-    };
-
-    loadGallery();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const handleNext = () => {
     setLightboxIndex((prev) => (prev + 1) % galleryItems.length);
@@ -266,10 +233,6 @@ export default function GallerySection() {
           title={t('INSIDE SWEATBOX APG')}
           centered
         />
-
-        {galleryWarning && (
-          <p className="api-status-message" role="status">{t(galleryWarning)}</p>
-        )}
 
         {/* Gallery Grid */}
         <div id="gallery-grid" className={`gallery-grid ${showAllImages ? 'expanded' : ''}`}>

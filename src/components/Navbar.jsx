@@ -79,6 +79,9 @@ export default function Navbar({ activePage, setActivePage }) {
               {t(link.name)}
             </button>
           ))}
+          <a className="nav-link member-portal-link" href="/member">
+            {t('Member Portal')}
+          </a>
         </div>
 
         <div className="language-switcher" ref={languageSwitcherRef}>
