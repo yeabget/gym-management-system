@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { dashboardApi } from '../api';
 import './dashboard.css';
 
@@ -144,7 +145,7 @@ const daysFromToday = (date) => {
   return Math.round((dueUtc - todayUtc) / 86400000);
 };
 
-function MemberOverview({ profile, registrations, onOpenSettings }) {
+function MemberOverview({ profile, registrations }) {
   const [selectedRegistration, setSelectedRegistration] = useState(null);
   const confirmed = registrations.filter((item) => item.status === 'CONFIRMED').length;
   const pending = registrations.filter((item) => item.status === 'PENDING').length;
@@ -241,6 +242,33 @@ function MemberOverview({ profile, registrations, onOpenSettings }) {
         )}
       </section>
 
+      <div className="dashboard-member-feature-grid">
+        <section className="dashboard-panel">
+          <div className="dashboard-panel-heading">
+            <div><p className="dashboard-eyebrow">PAYMENT STATUS</p><h2>Upcoming dues</h2></div>
+            <span className="dashboard-badge pending">MANUAL</span>
+          </div>
+          <p className="dashboard-muted">
+            {nextPayment
+              ? `Estimated renewal for ${nextPayment.registration.planName}: ${formatDate(nextPayment.dueDate)}. Your branch confirms the final amount and balance.`
+              : 'No upcoming due date is available for your linked memberships.'}
+          </p>
+          <p className="dashboard-feature-note">Auto-renewal is off. Payments and overdue balances are not tracked online.</p>
+          <a className="dashboard-button secondary" href="/#membership">Renew or upgrade</a>
+        </section>
+
+        <section className="dashboard-panel">
+          <div className="dashboard-panel-heading">
+            <div><p className="dashboard-eyebrow">ATTENDANCE & STREAKS</p><h2>Your visits</h2></div>
+          </div>
+          <div className="dashboard-feature-metrics">
+            <div><strong>—</strong><span>This month</span></div>
+            <div><strong>—</strong><span>Current streak</span></div>
+          </div>
+          <p className="dashboard-feature-note">Check-in history is not connected yet. Ask your branch for your visit count.</p>
+        </section>
+      </div>
+
       <section className="dashboard-panel dashboard-member-queue">
         <div className="dashboard-panel-heading">
           <div><p className="dashboard-eyebrow">WHAT NEEDS YOUR ATTENTION</p><h2>Upcoming & pending</h2></div>
@@ -326,15 +354,6 @@ function MemberOverview({ profile, registrations, onOpenSettings }) {
           )}
         </section>
 
-        <section className="dashboard-panel dashboard-member-shortcuts">
-          <div><p className="dashboard-eyebrow">ACCOUNT</p><h2>Profile & settings</h2></div>
-          <p className="dashboard-muted">Update your contact details and email preferences, or review registration payment details.</p>
-          <button className="dashboard-button secondary" onClick={onOpenSettings}>Open account settings</button>
-          <div className="dashboard-shortcut-profile">
-            <span className="dashboard-avatar">{profile.fullName?.[0]?.toUpperCase() ?? 'M'}</span>
-            <div><strong>{profile.fullName}</strong><span>{profile.email}</span></div>
-          </div>
-        </section>
       </div>
 
       {selected && (
@@ -488,16 +507,24 @@ function MemberSettings({ profile, registrations, onBack, onSave, saving, error 
 
 function MemberHome({ profile, registrations, onLogout, error, onSaveProfile, saving, settingsError }) {
   const [activeView, setActiveView] = useState('overview');
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   return (
     <div className="dashboard-member-shell">
       <header className="dashboard-member-header">
         <a className="dashboard-brand" href="/">SWEAT<span>BOX</span></a>
         <div className="dashboard-account">
-          <span className="dashboard-avatar">{profile.fullName?.[0]?.toUpperCase() ?? 'M'}</span>
-          <span>{profile.fullName}</span>
-          <button className="dashboard-text-button" onClick={() => setActiveView('settings')}>Profile & settings</button>
-          <button className="dashboard-text-button" onClick={onLogout}>Sign out</button>
+          <button className="dashboard-profile-trigger" aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen((open) => !open)}>
+            <span className="dashboard-avatar">{profile.fullName?.[0]?.toUpperCase() ?? 'M'}</span>
+            <span>{profile.fullName}</span>
+            <ChevronDown className="dashboard-profile-chevron" size={16} aria-hidden="true" />
+          </button>
+          {accountMenuOpen && (
+            <div className="dashboard-account-menu" role="menu">
+              <button role="menuitem" onClick={() => { setActiveView('settings'); setAccountMenuOpen(false); }}>Profile &amp; settings</button>
+              <button role="menuitem" onClick={onLogout}>Sign out</button>
+            </div>
+          )}
         </div>
       </header>
       <main className="dashboard-member-main">
@@ -506,7 +533,6 @@ function MemberHome({ profile, registrations, onLogout, error, onSaveProfile, sa
           <MemberOverview
             profile={profile}
             registrations={registrations}
-            onOpenSettings={() => setActiveView('settings')}
           />
         ) : (
           <MemberSettings

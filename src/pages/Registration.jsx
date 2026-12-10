@@ -4,12 +4,6 @@ import { api } from '../api';
 import { useLanguage } from '../LanguageContext';
 
 const branches = ['Bole', 'Bisrate Gebriel / Sarbet', 'Summit'];
-const paymentMethods = [
-  { value: 'telebirr', label: 'Telebirr' },
-  { value: 'cbe', label: 'CBE Birr' },
-  { value: 'cash', label: 'Cash' }
-];
-
 function getToday() {
   const date = new Date();
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
@@ -25,10 +19,8 @@ export default function Registration({ selection, onBack }) {
     email: '',
     branch: '',
     startDate: today,
-    paymentMethod: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
 
   const updateField = (event) => {
@@ -43,17 +35,17 @@ export default function Registration({ selection, onBack }) {
     setSubmissionError('');
 
     try {
-      await api.createRegistration({
+      const checkout = await api.createRegistration({
         ...formData,
         planName: selection.planName,
         duration: selection.duration,
         price: selection.price
       });
-
-      setIsSubmitted(true);
+      if (!checkout.checkoutUrl) throw new Error('Checkout URL was not returned.');
+      window.location.assign(checkout.checkoutUrl);
     } catch (error) {
       console.error('Registration request failed:', error);
-      setSubmissionError('Registration could not be submitted. Please try again.');
+      setSubmissionError(error.message || 'Registration could not be submitted. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -68,14 +60,6 @@ export default function Registration({ selection, onBack }) {
           <p>{t('Review your selection and provide your details to get started.')}</p>
         </header>
 
-        {isSubmitted ? (
-          <div className="registration-success" role="status">
-            <div className="registration-success-mark" aria-hidden="true">✓</div>
-            <h2>{t('Registration submitted')}</h2>
-            <p>{t('Your registration request has been submitted. We will contact you soon.')}</p>
-            <Button onClick={onBack}>{t('Back to Membership')}</Button>
-          </div>
-        ) : (
           <div className="registration-layout">
             <aside className="registration-summary">
               <span className="registration-summary-label">{t('Your selection')}</span>
@@ -170,23 +154,7 @@ export default function Registration({ selection, onBack }) {
                   />
                 </label>
 
-                <label className="registration-field registration-field-wide" htmlFor="paymentMethod">
-                  {t('Payment Method')} *
-                  <select
-                    id="paymentMethod"
-                    name="paymentMethod"
-                    value={formData.paymentMethod}
-                    onChange={updateField}
-                    required
-                  >
-                    <option value="">{t('Choose a payment method')}</option>
-                    {paymentMethods.map((method) => (
-                      <option key={method.value} value={method.value}>
-                        {t(method.label)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <p className="registration-field registration-field-wide">Secure payment is completed on Chapa.</p>
               </div>
 
               {submissionError && (
@@ -202,7 +170,6 @@ export default function Registration({ selection, onBack }) {
               </button>
             </form>
           </div>
-        )}
       </div>
     </section>
   );

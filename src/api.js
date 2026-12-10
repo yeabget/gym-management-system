@@ -41,6 +41,7 @@ export const api = {
   getGallery: () => request('/gallery'),
   createRegistration: (registration) =>
     request('/registrations', { method: 'POST', body: registration }),
+  verifyRegistrationPayment: (reference) => request(`/registrations/verify?tx_ref=${encodeURIComponent(reference)}`),
   createInquiry: (inquiry) =>
     request('/inquiries', { method: 'POST', body: inquiry })
 };
