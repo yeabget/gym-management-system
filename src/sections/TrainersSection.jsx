@@ -1,12 +1,38 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import SectionTitle from '../components/SectionTitle';
+import { api } from '../api';
 import { trainersData } from '../data/trainers';
 import { useLanguage } from '../LanguageContext';
 
 export default function TrainersSection() {
   const { t } = useLanguage();
+  const [trainers, setTrainers] = useState(trainersData);
   const [hoveredId, setHoveredId] = useState(null);
   const trackRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    api.getTrainers()
+      .then((records) => {
+        if (!active || records.length === 0) return;
+        setTrainers(records.map((trainer) => ({
+          ...trainer,
+          id: trainer._id,
+          name: trainer.fullName,
+          branch: {
+            bole: 'Bole',
+            bisrate: 'Bisrate Gebriel / Sarbet',
+            summit: 'Summit'
+          }[trainer.branchKey] || trainer.branchKey,
+          image: trainer.imageUrl || '',
+          specialties: trainer.specializations || []
+        })));
+      })
+      .catch((error) => {
+        console.error('Unable to load published trainer profiles:', error);
+      });
+    return () => { active = false; };
+  }, []);
 
   const handleScroll = (direction) => {
     if (!trackRef.current) return;
@@ -38,7 +64,7 @@ export default function TrainersSection() {
           </button>
 
           <div ref={trackRef} className="trainer-carousel-track" style={styles.trainersRow}>
-            {trainersData.map((trainer) => {
+            {trainers.map((trainer) => {
               const isHovered = hoveredId === trainer.id;
               return (
                 <article
@@ -50,26 +76,35 @@ export default function TrainersSection() {
                   onMouseLeave={() => setHoveredId(null)}
                 >
                   <div className="trainer-carousel-image" style={styles.trainerImageBox}>
-                    <img
-                      src={trainer.image}
-                      alt={trainer.name}
-                      style={{
-                        ...styles.trainerImage,
-                        ...(isHovered ? styles.trainerImageHover : {}),
-                      }}
-                    />
+                    {trainer.image && (
+                      <img
+                        src={trainer.image}
+                        alt={trainer.name}
+                        style={{
+                          ...styles.trainerImage,
+                          ...(isHovered ? styles.trainerImageHover : {}),
+                        }}
+                      />
+                    )}
                   </div>
                   <div style={styles.trainerInfo}>
                     <h3 style={styles.trainerName}>{trainer.name}</h3>
                     <p style={styles.trainerMeta}>
                       <span>{t(trainer.role)}</span>
-                      {trainer.specialties && trainer.specialties[0] && (
+                      {trainer.specialties?.length > 0 && (
                         <>
                           <span style={styles.dotSeparator}>•</span>
-                          <span>{t(trainer.specialties[0])}</span>
+                          <span>{trainer.specialties.map((specialty) => t(specialty)).join(' · ')}</span>
                         </>
                       )}
                     </p>
+                    {trainer.branch && <p style={styles.trainerBranch}>{trainer.branch}</p>}
+                    {trainer.bio && <p style={styles.trainerBio}>{trainer.bio}</p>}
+                    {trainer.qualifications?.length > 0 && (
+                      <p style={styles.trainerQualifications}>
+                        {trainer.qualifications.map((qualification) => t(qualification)).join(' · ')}
+                      </p>
+                    )}
                   </div>
                 </article>
               );
@@ -186,6 +221,23 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
+  },
+  trainerBranch: {
+    color: '#b8b6bd',
+    fontSize: '0.72rem',
+    margin: '6px 0 0',
+  },
+  trainerBio: {
+    color: '#aaa9b0',
+    fontSize: '0.72rem',
+    lineHeight: 1.5,
+    margin: '7px 0 0',
+  },
+  trainerQualifications: {
+    color: '#ef987a',
+    fontSize: '0.68rem',
+    lineHeight: 1.5,
+    margin: '6px 0 0',
   },
   dotSeparator: {
     fontSize: '0.6rem',

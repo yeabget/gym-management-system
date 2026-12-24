@@ -123,6 +123,18 @@
   grid-column: 1 / -1;
 }
 
+.registration-discount {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: 18px;
+}
+
+.registration-discount .registration-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .registration-field input,
 .registration-field select {
   width: 100%;

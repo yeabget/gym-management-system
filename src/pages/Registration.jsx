@@ -22,6 +22,10 @@ export default function Registration({ selection, onBack }) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
+  const [discountCode, setDiscountCode] = useState('');
+  const [discountQuote, setDiscountQuote] = useState(null);
+  const [discountError, setDiscountError] = useState('');
+  const [checkingDiscount, setCheckingDiscount] = useState(false);
 
   const updateField = (event) => {
     const { name, value } = event.target;
@@ -39,7 +43,8 @@ export default function Registration({ selection, onBack }) {
         ...formData,
         planName: selection.planName,
         duration: selection.duration,
-        price: selection.price
+        price: selection.price,
+        discountCode: discountQuote?.code
       });
       if (!checkout.checkoutUrl) throw new Error('Checkout URL was not returned.');
       window.location.assign(checkout.checkoutUrl);
@@ -48,6 +53,24 @@ export default function Registration({ selection, onBack }) {
       setSubmissionError(error.message || 'Registration could not be submitted. Please try again.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const applyDiscount = async () => {
+    setCheckingDiscount(true);
+    setDiscountError('');
+    try {
+      const quote = await api.validateDiscount({
+        planName: selection.planName,
+        duration: selection.duration,
+        code: discountCode
+      });
+      setDiscountQuote(quote);
+    } catch (error) {
+      setDiscountQuote(null);
+      setDiscountError(error.message || 'Unable to validate discount code.');
+    } finally {
+      setCheckingDiscount(false);
     }
   };
 
@@ -73,8 +96,18 @@ export default function Registration({ selection, onBack }) {
               </div>
               <div className="registration-summary-row">
                 <span>{t('Registration price')}</span>
-                <strong>{t(selection.price)} ETB</strong>
+                <strong>
+                  {discountQuote
+                    ? `${Number(discountQuote.finalAmount).toLocaleString()} ETB`
+                    : `${t(selection.price)} ETB`}
+                </strong>
               </div>
+              {discountQuote && (
+                <div className="registration-summary-row">
+                  <span>Discount ({discountQuote.code})</span>
+                  <strong>−{Number(discountQuote.discountAmount).toLocaleString()} ETB</strong>
+                </div>
+              )}
               <Button variant="outline" onClick={onBack}>
                 {t('Back to Membership')}
               </Button>
@@ -85,6 +118,33 @@ export default function Registration({ selection, onBack }) {
                 <h2>{t('Your details')}</h2>
                 <p>{t('Fields marked with * are required.')}</p>
               </div>
+
+              {selection.type !== 'dayPass' && (
+                <div className="registration-discount">
+                  <label className="registration-field" htmlFor="discountCode">
+                    Discount or promotion code
+                    <input
+                      id="discountCode"
+                      value={discountCode}
+                      onChange={(event) => {
+                        setDiscountCode(event.target.value.toUpperCase());
+                        setDiscountQuote(null);
+                        setDiscountError('');
+                      }}
+                      maxLength={30}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={applyDiscount}
+                    disabled={!discountCode.trim() || checkingDiscount}
+                  >
+                    {checkingDiscount ? 'Checking…' : 'Apply code'}
+                  </button>
+                  {discountError && <p className="registration-error" role="alert">{discountError}</p>}
+                </div>
+              )}
 
               <div className="registration-fields">
                 <label className="registration-field registration-field-wide" htmlFor="fullName">
