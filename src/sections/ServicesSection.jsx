@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import SectionTitle from '../components/SectionTitle';
 import { servicesData } from '../data/services';
 import { useLanguage } from '../LanguageContext';
-
-import profile1 from '../assets/crossfit.Webp';
+import profile1 from '../assets/crossfit.webp';
 import profile2 from '../assets/strength.jfif';
 import profile3 from '../assets/hiit.jfif';
 import profile4 from '../assets/boxing.jfif';
