@@ -2,6 +2,35 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 ).replace(/\/+$/, '');
 
+const fallbackMessageForStatus = (status) => {
+  if (status === 400) return 'Please check the information and try again.';
+  if (status === 401) return 'Please sign in to continue.';
+  if (status === 403) return 'You do not have permission to do that.';
+  if (status === 404) return 'We could not find that. Refresh the page and try again.';
+  if (status === 409) return 'This information has changed. Refresh the page and try again.';
+  if (status === 413) return 'That file is too large. Choose a smaller file and try again.';
+  if (status === 429) return 'Too many attempts. Wait a moment and try again.';
+  if (status >= 500) return 'Something went wrong on our end. Please try again shortly.';
+  return 'We could not complete that request. Please try again.';
+};
+
+const getFriendlyErrorMessage = (message, status) => {
+  if (typeof message !== 'string' || !message.trim()) {
+    return fallbackMessageForStatus(status);
+  }
+
+  const normalized = message.trim();
+  const technicalMessage = /failed to fetch|fetch failed|failed to (?:load|save|create|update|delete|record|verify|initialize|submit|send)|api request failed|invalid response|internal server error|chapa request failed|invalid chapa private key|chapa payments are not configured|mongodb|mongoose|econn|enotfound|syntaxerror|typeerror|stack trace|cannot read propert(?:y|ies) of undefined/i;
+  if (technicalMessage.test(normalized)) {
+    if (/chapa/i.test(normalized) && status >= 400 && status < 500) {
+      return 'Online payment could not be started. Please try again or contact the gym.';
+    }
+    return fallbackMessageForStatus(status);
+  }
+
+  return normalized;
+};
+
 async function request(path, options = {}) {
   const isFormData = options.body instanceof FormData;
   const headers = { ...options.headers };
@@ -9,29 +38,36 @@ async function request(path, options = {}) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    credentials: 'include',
-    headers,
-    body: options.body === undefined
-      ? undefined
-      : isFormData ? options.body : JSON.stringify(options.body)
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      credentials: 'include',
+      headers,
+      body: options.body === undefined
+        ? undefined
+        : isFormData ? options.body : JSON.stringify(options.body)
+    });
+  } catch {
+    throw new Error('We could not connect right now. Check your connection and try again.');
+  }
+
   const contentType = response.headers.get('content-type') || '';
-  const result = contentType.includes('application/json')
-    ? await response.json()
-    : null;
+  let result = null;
+  if (contentType.includes('application/json')) {
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error('Something went wrong while reading the response. Please try again.');
+    }
+  }
 
   if (!response.ok) {
-    throw new Error(
-      typeof result?.message === 'string'
-        ? result.message
-        : `API request failed with status ${response.status}`
-    );
+    throw new Error(getFriendlyErrorMessage(result?.message, response.status));
   }
 
   if (result === null) {
-    throw new Error('The API returned an invalid response.');
+    throw new Error('Something went wrong while reading the response. Please try again.');
   }
 
   return result;
