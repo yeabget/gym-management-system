@@ -46,8 +46,6 @@ export const api = {
   createRegistration: (registration) =>
     request('/registrations', { method: 'POST', body: registration }),
   verifyRegistrationPayment: (reference) => request(`/registrations/verify?tx_ref=${encodeURIComponent(reference)}`),
-  validateDiscount: (selection) =>
-    request('/registrations/discount/validate', { method: 'POST', body: selection }),
   createInquiry: (inquiry) =>
     request('/inquiries', { method: 'POST', body: inquiry })
 };
@@ -91,22 +89,8 @@ export const dashboardApi = {
     request(`/member/class-bookings/${encodeURIComponent(id)}/cancel`, { method: 'PATCH', body: {} }),
   overview: () => request('/admin/overview'),
   financials: () => request('/admin/financials'),
+  reconcileChapaPayments: () => request('/admin/financials/reconcile-chapa', { method: 'POST' }),
   recordRefund: (refund) => request('/admin/refunds', { method: 'POST', body: refund }),
-  createExpense: (expense) => request('/admin/expenses', { method: 'POST', body: expense }),
-  createDiscount: (discount) => request('/admin/discounts', { method: 'POST', body: discount }),
-  updateDiscount: (id, updates) =>
-    request(`/admin/discounts/${encodeURIComponent(id)}`, { method: 'PATCH', body: updates }),
-  downloadExpenseReceipt: async (id) => {
-    const response = await fetch(
-      `${API_BASE_URL}/admin/expenses/${encodeURIComponent(id)}/receipt`,
-      { credentials: 'include' }
-    );
-    if (!response.ok) {
-      const result = await response.json().catch(() => null);
-      throw new Error(result?.message || `API request failed with status ${response.status}`);
-    }
-    return response.blob();
-  },
   registrations: () => request('/admin/registrations'),
   membershipRequests: () => request('/admin/membership-requests'),
   updateMembershipRequest: (registrationId, requestId, updates) =>

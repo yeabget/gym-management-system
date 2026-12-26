@@ -16,10 +16,10 @@ body.dashboard-mode #root {
 .dashboard-member-shell,
 .dashboard-auth {
   min-height: 100vh;
-  background: #101013;
+  background: #111113;
   color: #f5f4f2;
-  font-family: var(--font-main, Inter, sans-serif);
-  font-size: 14px;
+  font-family: var(--font-main, "Segoe UI", Arial, sans-serif);
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -47,7 +47,7 @@ body.dashboard-mode #root {
 .dashboard-shell h1,
 .dashboard-member-shell h1,
 .dashboard-auth h1 {
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: clamp(28px, 3vw, 36px);
   font-weight: 750;
 }
 
@@ -129,8 +129,8 @@ body.dashboard-mode #root {
 
 .dashboard-side-label,
 .dashboard-eyebrow {
-  color: #85848b;
-  font-size: 10px;
+  color: #aaa9af;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.13em;
 }
@@ -333,8 +333,8 @@ body.dashboard-mode #root {
 }
 
 .dashboard-muted {
-  color: #96959d;
-  font-size: 12px;
+  color: #aaa9b0;
+  font-size: 13px;
 }
 
 .dashboard-stat-grid {
@@ -393,8 +393,8 @@ body.dashboard-mode #root {
 .dashboard-stat-card,
 .dashboard-panel,
 .dashboard-profile-card {
-  background: #1a1a1f;
-  border: 1px solid #2a2a30;
+  background: #1b1b20;
+  border: 1px solid #323238;
   border-radius: 12px;
 }
 
@@ -405,8 +405,8 @@ body.dashboard-mode #root {
 }
 
 .dashboard-stat-card > p {
-  color: #a4a3aa;
-  font-size: 12px;
+  color: #b2b1b7;
+  font-size: 13px;
   margin: 8px 0 5px;
 }
 
@@ -475,13 +475,13 @@ body.dashboard-mode #root {
 
 .dashboard-list-row strong {
   color: #efedf0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .dashboard-list-row > div span {
-  color: #96959d;
-  font-size: 11px;
+  color: #aaa9b0;
+  font-size: 12px;
   max-width: 350px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -597,7 +597,7 @@ body.dashboard-mode #root {
 .dashboard-badge {
   border-radius: 20px;
   display: inline-flex;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
   padding: 5px 9px;
@@ -699,8 +699,8 @@ body.dashboard-mode #root {
 
 .dashboard-table th {
   border-bottom: 1px solid #303036;
-  color: #85848c;
-  font-size: 10px;
+  color: #aaa9b0;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
   padding: 0 12px 12px;
@@ -709,8 +709,8 @@ body.dashboard-mode #root {
 
 .dashboard-table td {
   border-bottom: 1px solid #29292f;
-  color: #c9c8ce;
-  font-size: 12px;
+  color: #d4d3d8;
+  font-size: 13px;
   padding: 14px 12px;
   vertical-align: middle;
 }
@@ -746,13 +746,13 @@ body.dashboard-mode #root {
 
 .dashboard-table td strong {
   color: #efedf0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .dashboard-table td span {
-  color: #929199;
-  font-size: 10px;
+  color: #aaa9b0;
+  font-size: 11px;
   margin-top: 4px;
 }
 
@@ -1076,6 +1076,9 @@ body.dashboard-mode #root {
 
 .dashboard-auth {
   align-items: center;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(229, 85, 50, 0.10), transparent 28rem),
+    #111113;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1087,9 +1090,10 @@ body.dashboard-mode #root {
 }
 
 .dashboard-auth-card {
-  background: #19191e;
-  border: 1px solid #303037;
+  background: #1b1b20;
+  border: 1px solid #38383f;
   border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
   max-width: 430px;
   padding: 30px;
   width: 100%;
@@ -1114,8 +1118,8 @@ body.dashboard-mode #root {
 }
 
 .dashboard-form label small {
-  color: #929199;
-  font-size: 10px;
+  color: #aaa9b0;
+  font-size: 11px;
   font-weight: 400;
 }
 
@@ -1133,8 +1137,8 @@ body.dashboard-mode #root {
   background: transparent;
   border: 0;
   border-radius: 6px;
-  color: #aaa9b0;
-  font-size: 11px;
+  color: #b6b5bb;
+  font-size: 12px;
   padding: 9px;
 }
 
@@ -2453,8 +2457,7 @@ body.dashboard-mode #root {
   gap: 4px;
 }
 
-.dashboard-member-invoice dt,
-.dashboard-member-discount small {
+.dashboard-member-invoice dt {
   color: #8f8e96;
   font-size: 10px;
 }
@@ -2463,10 +2466,6 @@ body.dashboard-mode #root {
   color: #e5e4e8;
   font-size: 11px;
   margin: 0;
-}
-
-.dashboard-member-discount dd {
-  color: #83d6a1;
 }
 
 .dashboard-member-checkout {
@@ -2941,9 +2940,9 @@ body.dashboard-mode #root {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #aaa9b0;
+  color: #b5b4bb;
   display: grid;
-  font-size: 11px;
+  font-size: 12px;
   gap: 10px;
   grid-template-columns: 22px minmax(0, 1fr);
   min-height: 42px;

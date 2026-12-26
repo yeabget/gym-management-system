@@ -505,7 +505,7 @@ export default function PricingSection({ onSelectPlan }) {
                       onSelectPlan?.({
                         type: 'dayPass',
                         planName: pass.name,
-                        duration: pass.id === 'nutrition-consultation' ? 'One-time' : '1 Day',
+                        duration: `${pass.id ?? ''} ${pass.name ?? ''}`.toLowerCase().includes('consult') ? 'One-time' : '1 Day',
                         price: pass.price
                       })
                     }

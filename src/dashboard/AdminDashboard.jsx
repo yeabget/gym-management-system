@@ -32,7 +32,7 @@ const emptyData = {
   trainingSessions: [],
   trainerReports: null,
   classes: [],
-  financials: { payments: [], expenses: [], discounts: [], reports: {} }
+  financials: { payments: [], expenses: [], reports: {} }
 };
 
 const formatDate = (date) =>
@@ -376,7 +376,7 @@ function Members({ members, registrations, payments, onUpdate, onAssessment }) {
   const [expandedMemberId, setExpandedMemberId] = useState(null);
   const [assessmentMemberId, setAssessmentMemberId] = useState('');
   const [assessmentForm, setAssessmentForm] = useState({
-    assessedAt: todayDate(),
+    assessedAt: localDateValue(),
     summary: '',
     recommendations: ''
   });
@@ -508,7 +508,7 @@ function Members({ members, registrations, payments, onUpdate, onAssessment }) {
                                         const saved = await onAssessment(member._id, assessmentForm);
                                         if (saved) {
                                           setAssessmentMemberId('');
-                                          setAssessmentForm({ assessedAt: todayDate(), summary: '', recommendations: '' });
+                                          setAssessmentForm({ assessedAt: localDateValue(), summary: '', recommendations: '' });
                                         }
                                       }}
                                     >
@@ -546,7 +546,7 @@ function Members({ members, registrations, payments, onUpdate, onAssessment }) {
                                     <button
                                       className="dashboard-button secondary"
                                       onClick={() => {
-                                        setAssessmentForm({ assessedAt: todayDate(), summary: '', recommendations: '' });
+                                        setAssessmentForm({ assessedAt: localDateValue(), summary: '', recommendations: '' });
                                         setAssessmentMemberId(member._id);
                                       }}
                                     >Record trainer assessment</button>
@@ -611,38 +611,11 @@ function printPaymentReceipt(payment) {
   receiptWindow.document.close();
 }
 
-function Finance({ financials, plans, onRefund, onExpense, onDiscount, onDiscountToggle, onDownloadReceipt }) {
-  const [refundForm, setRefundForm] = useState({
-    originalPaymentId: '', amount: '', paymentDate: localDateValue(), method: 'cash',
-    transactionReference: '', reason: ''
-  });
-  const [expenseForm, setExpenseForm] = useState({
-    category: 'utilities', amount: '', expenseDate: localDateValue(), description: '',
-    paymentMethod: 'cash', receipt: null
-  });
-  const [discountForm, setDiscountForm] = useState({
-    code: '', type: 'PERCENT', value: '', startsAt: '', endsAt: '', planNames: []
-  });
+function Finance({ financials }) {
   const [search, setSearch] = useState('');
   const payments = financials?.payments ?? [];
-  const expenses = financials?.expenses ?? [];
-  const discounts = financials?.discounts ?? [];
   const reports = financials?.reports ?? {};
 
-  const refundTotals = payments.reduce((totals, payment) => {
-    if (payment.type === 'REFUND' && payment.originalPayment) {
-      const originalId = String(payment.originalPayment);
-      totals[originalId] = (totals[originalId] || 0) + Number(payment.amount || 0);
-    }
-    return totals;
-  }, {});
-  const refundCandidates = payments.filter((payment) =>
-    payment.type === 'PAYMENT' && !payment.legacy &&
-    Number(payment.amount || 0) - (refundTotals[String(payment._id)] || 0) > 0
-  );
-  const selectedPayment = refundCandidates.find((payment) =>
-    payment._id === refundForm.originalPaymentId
-  );
   const visiblePayments = payments.filter((payment) => {
     const term = search.trim().toLowerCase();
     return !term || [
@@ -653,35 +626,6 @@ function Finance({ financials, plans, onRefund, onExpense, onDiscount, onDiscoun
       payment.receiptNumber
     ].some((value) => String(value || '').toLowerCase().includes(term));
   });
-
-  const submitRefund = async (event) => {
-    event.preventDefault();
-    if (await onRefund({ ...refundForm, amount: Number(refundForm.amount) })) {
-      setRefundForm((current) => ({ ...current, amount: '', transactionReference: '', reason: '' }));
-    }
-  };
-  const submitExpense = async (event) => {
-    event.preventDefault();
-    const data = new FormData();
-    Object.entries(expenseForm).forEach(([key, value]) => {
-      if (key === 'receipt') {
-        if (value) data.append('receipt', value);
-      } else data.append(key, value);
-    });
-    if (await onExpense(data)) {
-      setExpenseForm({
-        category: 'utilities', amount: '', expenseDate: localDateValue(), description: '',
-        paymentMethod: 'cash', receipt: null
-      });
-      event.target.reset();
-    }
-  };
-  const submitDiscount = async (event) => {
-    event.preventDefault();
-    if (await onDiscount({ ...discountForm, value: Number(discountForm.value) })) {
-      setDiscountForm({ code: '', type: 'PERCENT', value: '', startsAt: '', endsAt: '', planNames: [] });
-    }
-  };
 
   return (
     <>
@@ -700,89 +644,6 @@ function Finance({ financials, plans, onRefund, onExpense, onDiscount, onDiscoun
             <span>Expenses {money(report?.expenses)} · Net {money(report?.net)}</span>
           </article>
         ))}
-      </div>
-
-      <div className="dashboard-finance-grid">
-        <section className="dashboard-panel">
-          <div className="dashboard-panel-heading"><div><p className="dashboard-eyebrow">ADJUSTMENTS</p><h2>Record refund</h2></div></div>
-          <form className="dashboard-form" onSubmit={submitRefund}>
-            <label>Original payment<select value={refundForm.originalPaymentId} onChange={(event) => setRefundForm({ ...refundForm, originalPaymentId: event.target.value })} required>
-              <option value="">Select payment</option>
-              {refundCandidates.map((payment) => (
-                <option key={payment._id} value={payment._id}>
-                  {payment.member?.fullName || payment.registration?.fullName} · {payment.registration?.planName} · Refundable {money(Number(payment.amount) - (refundTotals[String(payment._id)] || 0))}
-                </option>
-              ))}
-            </select></label>
-            <div className="dashboard-finance-form-row">
-              <label>Amount (ETB)<input type="number" min="0.01" step="0.01" max={selectedPayment ? Number(selectedPayment.amount) - (refundTotals[String(selectedPayment._id)] || 0) : undefined} value={refundForm.amount} onChange={(event) => setRefundForm({ ...refundForm, amount: event.target.value })} required /></label>
-              <label>Date<input type="date" value={refundForm.paymentDate} onChange={(event) => setRefundForm({ ...refundForm, paymentDate: event.target.value })} required /></label>
-            </div>
-            <div className="dashboard-finance-form-row">
-              <label>Method<select value={refundForm.method} onChange={(event) => setRefundForm({ ...refundForm, method: event.target.value })}>
-                <option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="telebirr">Telebirr</option><option value="cbe">CBE</option><option value="mobile_money">Other mobile money</option><option value="chapa">Chapa</option><option value="other">Other</option>
-              </select></label>
-              <label>Transaction reference<input value={refundForm.transactionReference} onChange={(event) => setRefundForm({ ...refundForm, transactionReference: event.target.value })} /></label>
-            </div>
-            <label>Refund reason<input value={refundForm.reason} onChange={(event) => setRefundForm({ ...refundForm, reason: event.target.value })} required /></label>
-            <button className="dashboard-button secondary">Record refund</button>
-          </form>
-        </section>
-
-        <section className="dashboard-panel">
-          <div className="dashboard-panel-heading"><div><p className="dashboard-eyebrow">OPERATING COSTS</p><h2>Add expense</h2></div></div>
-          <form className="dashboard-form" onSubmit={submitExpense}>
-            <div className="dashboard-finance-form-row">
-              <label>Category<select value={expenseForm.category} onChange={(event) => setExpenseForm({ ...expenseForm, category: event.target.value })}>
-                <option value="rent">Rent</option><option value="utilities">Utilities</option><option value="salary">Staff salaries</option><option value="maintenance">Equipment maintenance</option><option value="supplies">Supplies</option><option value="marketing">Marketing</option><option value="other">Other</option>
-              </select></label>
-              <label>Amount (ETB)<input type="number" min="0.01" step="0.01" value={expenseForm.amount} onChange={(event) => setExpenseForm({ ...expenseForm, amount: event.target.value })} required /></label>
-            </div>
-            <div className="dashboard-finance-form-row">
-              <label>Date<input type="date" value={expenseForm.expenseDate} onChange={(event) => setExpenseForm({ ...expenseForm, expenseDate: event.target.value })} required /></label>
-              <label>Method<select value={expenseForm.paymentMethod} onChange={(event) => setExpenseForm({ ...expenseForm, paymentMethod: event.target.value })}>
-                <option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="telebirr">Telebirr</option><option value="cbe">CBE</option><option value="mobile_money">Other mobile money</option><option value="other">Other</option>
-              </select></label>
-            </div>
-            <label>Description<input maxLength={500} value={expenseForm.description} onChange={(event) => setExpenseForm({ ...expenseForm, description: event.target.value })} required /></label>
-            <label>Supporting receipt (PDF or image, max 2 MB)<input type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={(event) => setExpenseForm({ ...expenseForm, receipt: event.target.files?.[0] || null })} /></label>
-            <button className="dashboard-button primary">Save expense</button>
-          </form>
-        </section>
-
-        <section className="dashboard-panel">
-          <div className="dashboard-panel-heading"><div><p className="dashboard-eyebrow">PROMOTIONS</p><h2>Discount codes</h2></div></div>
-          <form className="dashboard-form" onSubmit={submitDiscount}>
-            <div className="dashboard-finance-form-row">
-              <label>Code<input value={discountForm.code} onChange={(event) => setDiscountForm({ ...discountForm, code: event.target.value.toUpperCase() })} maxLength={30} pattern="[A-Za-z0-9_-]{3,30}" required /></label>
-              <label>Type<select value={discountForm.type} onChange={(event) => setDiscountForm({ ...discountForm, type: event.target.value })}><option value="PERCENT">Percent</option><option value="FIXED">Fixed ETB</option></select></label>
-            </div>
-            <label>{discountForm.type === 'PERCENT' ? 'Percent off' : 'Amount off (ETB)'}<input type="number" min="0.01" max={discountForm.type === 'PERCENT' ? 100 : undefined} step="0.01" value={discountForm.value} onChange={(event) => setDiscountForm({ ...discountForm, value: event.target.value })} required /></label>
-            <div className="dashboard-finance-form-row">
-              <label>Starts on (optional)<input type="date" value={discountForm.startsAt} onChange={(event) => setDiscountForm({ ...discountForm, startsAt: event.target.value })} /></label>
-              <label>Ends on (optional)<input type="date" value={discountForm.endsAt} onChange={(event) => setDiscountForm({ ...discountForm, endsAt: event.target.value })} /></label>
-            </div>
-            <label>Eligible membership plans (optional)
-              <select multiple value={discountForm.planNames} onChange={(event) => setDiscountForm({
-                ...discountForm,
-                planNames: Array.from(event.target.selectedOptions, (option) => option.value)
-              })}>
-                {plans.map((plan) => <option key={plan.id} value={plan.name}>{plan.name}</option>)}
-              </select>
-              <small>Leave empty to allow the code on every membership plan.</small>
-            </label>
-            <button className="dashboard-button primary">Create discount</button>
-          </form>
-          <div className="dashboard-list">
-            {discounts.map((discount) => (
-              <div className="dashboard-list-row" key={discount._id}>
-                <div><strong>{discount.code} · {discount.type === 'PERCENT' ? `${discount.value}%` : money(discount.value)}</strong><span>{discount.active ? 'Active' : 'Inactive'}</span></div>
-                <button className="dashboard-text-button" onClick={() => onDiscountToggle(discount._id, !discount.active)}>{discount.active ? 'Deactivate' : 'Activate'}</button>
-              </div>
-            ))}
-            {!discounts.length && <p className="dashboard-empty">No discount codes yet.</p>}
-          </div>
-        </section>
       </div>
 
       <section className="dashboard-panel dashboard-finance-history">
@@ -809,24 +670,6 @@ function Finance({ financials, plans, onRefund, onExpense, onDiscount, onDiscoun
         ) : <p className="dashboard-empty">No payments recorded.</p>}
       </section>
 
-      <section className="dashboard-panel dashboard-finance-history">
-        <div className="dashboard-panel-heading"><div><p className="dashboard-eyebrow">EXPENDITURES</p><h2>Expense history</h2></div></div>
-        {expenses.length ? (
-          <div className="dashboard-table-wrap"><table className="dashboard-table">
-            <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Method</th><th>Amount</th><th>Receipt</th></tr></thead>
-            <tbody>{expenses.map((expense) => (
-              <tr key={expense._id}>
-                <td>{formatDate(expense.expenseDate)}</td>
-                <td>{expense.category}</td>
-                <td>{expense.description}</td>
-                <td>{expense.paymentMethod?.replace('_', ' ')}</td>
-                <td>{money(expense.amount)}</td>
-                <td>{expense.receipt?.fileName && <button className="dashboard-text-button" onClick={() => onDownloadReceipt(expense._id)}>Download</button>}</td>
-              </tr>
-            ))}</tbody>
-          </table></div>
-        ) : <p className="dashboard-empty">No expenses recorded.</p>}
-      </section>
     </>
   );
 }
@@ -891,18 +734,22 @@ function Pricing({ plans, dayPasses, onSave, onDelete }) {
   return (
     <div className="dashboard-content-stack">
       <div className="dashboard-panel-heading pricing-tabs-heading">
-        <div><p className="dashboard-eyebrow">OFFERINGS</p><h2>Pricing & day passes</h2></div>
+        <div><p className="dashboard-eyebrow">OFFERINGS</p><h2>Membership & visit pricing</h2></div>
         <div className="dashboard-segment">
           <button className={kind === 'plans' ? 'active' : ''} onClick={() => { setKind('plans'); setEditing(null); }}>Membership plans</button>
-          <button className={kind === 'passes' ? 'active' : ''} onClick={() => { setKind('passes'); setEditing(null); }}>Day passes</button>
+          <button className={kind === 'passes' ? 'active' : ''} onClick={() => { setKind('passes'); setEditing(null); }}>Day passes & consultations</button>
         </div>
       </div>
       <section className="dashboard-panel">
         <div className="dashboard-panel-heading">
-          <div><p className="dashboard-eyebrow">LIVE ON THE WEBSITE</p><h2>{kind === 'plans' ? 'Membership plans' : 'Day passes'}</h2></div>
+          <div>
+            <p className="dashboard-eyebrow">LIVE ON THE WEBSITE</p>
+            <h2>{kind === 'plans' ? 'Membership plans' : 'Day passes & consultations'}</h2>
+            {kind === 'passes' && <p className="dashboard-muted">These prices appear in the public Day Passes &amp; Consultations section.</p>}
+          </div>
           {!editing && (
             <button className="dashboard-button primary" onClick={() => setEditing(kind === 'plans' ? defaultPlan() : defaultPass())}>
-              Add {kind === 'plans' ? 'plan' : 'day pass'}
+              {kind === 'plans' ? 'Add plan' : 'Add day pass or consultation'}
             </button>
           )}
         </div>
@@ -987,7 +834,7 @@ function Pricing({ plans, dayPasses, onSave, onDelete }) {
             {rows.map((record) => (
               <article className="dashboard-offering-card" key={record.id}>
                 <div>
-                  <p className="dashboard-eyebrow">{kind === 'plans' ? 'MEMBERSHIP' : 'SINGLE VISIT'}</p>
+                  <p className="dashboard-eyebrow">{kind === 'plans' ? 'MEMBERSHIP' : 'DAY PASS / CONSULTATION'}</p>
                   <h3>{record.name}</h3>
                   {record.note && <p className="dashboard-muted">{record.note}</p>}
                   {kind === 'plans'
@@ -1220,6 +1067,20 @@ export default function AdminDashboard() {
     }
   }, []);
 
+  const refreshFinancials = useCallback(async () => {
+    try {
+      try {
+        await dashboardApi.reconcileChapaPayments();
+      } catch (reconcileError) {
+        setError(reconcileError.message || 'Unable to sync recent Chapa payments.');
+      }
+      const financials = await dashboardApi.financials();
+      setData((current) => ({ ...current, financials }));
+    } catch (refreshError) {
+      setError(refreshError.message || 'Unable to refresh financial records.');
+    }
+  }, []);
+
   useEffect(() => {
     if (user?.role === 'admin') loadData();
   }, [user, loadData]);
@@ -1229,6 +1090,24 @@ export default function AdminDashboard() {
     const refreshTimer = window.setInterval(loadData, 30000);
     return () => window.clearInterval(refreshTimer);
   }, [user, loadData]);
+
+  useEffect(() => {
+    if (user?.role !== 'admin' || activeTab !== 'finance') return undefined;
+
+    refreshFinancials();
+    const refreshTimer = window.setInterval(refreshFinancials, 10000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') refreshFinancials();
+    };
+    window.addEventListener('focus', refreshFinancials);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      window.clearInterval(refreshTimer);
+      window.removeEventListener('focus', refreshFinancials);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [user, activeTab, refreshFinancials]);
 
   const login = async (credentials) => {
     setLoginBusy(true);
@@ -1264,21 +1143,6 @@ export default function AdminDashboard() {
       setData(emptyData);
     } catch (logoutError) {
       setError(logoutError.message || 'Unable to sign out.');
-    }
-  };
-
-  const downloadExpenseReceipt = async (id) => {
-    setError('');
-    try {
-      const blob = await dashboardApi.downloadExpenseReceipt(id);
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'expense-receipt';
-      link.click();
-      window.URL.revokeObjectURL(url);
-    } catch (downloadError) {
-      setError(downloadError.message || 'Unable to download receipt.');
     }
   };
 
@@ -1374,24 +1238,6 @@ export default function AdminDashboard() {
           {activeTab === 'finance' && (
             <Finance
               financials={data.financials}
-              plans={data.plans}
-              onRefund={(refund) => runAction(
-                () => dashboardApi.recordRefund(refund),
-                'Refund recorded.'
-              )}
-              onExpense={(expense) => runAction(
-                () => dashboardApi.createExpense(expense),
-                'Expense recorded.'
-              )}
-              onDiscount={(discount) => runAction(
-                () => dashboardApi.createDiscount(discount),
-                'Discount code created.'
-              )}
-              onDiscountToggle={(id, active) => runAction(
-                () => dashboardApi.updateDiscount(id, { active }),
-                `Discount code ${active ? 'activated' : 'deactivated'}.`
-              )}
-              onDownloadReceipt={downloadExpenseReceipt}
             />
           )}
           {activeTab === 'pricing' && (

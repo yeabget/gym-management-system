@@ -4,7 +4,7 @@ import { api, dashboardApi } from '../api';
 import sweatboxLogo from '../assets/logo.jfif';
 import './dashboard.css';
 
-function MemberAuth({ onSubmit, error, busy }) {
+function MemberAuth({ onSubmit, error, busy, paymentNotice }) {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({
     fullName: '',
@@ -30,6 +30,7 @@ function MemberAuth({ onSubmit, error, busy }) {
             ? 'Create an account to see your membership and registration details.'
             : 'Sign in to view your SweatBox membership information.'}
         </p>
+        {paymentNotice && <p className="dashboard-alert success" role="status">{paymentNotice}</p>}
         <div className="dashboard-auth-toggle" role="tablist" aria-label="Member account">
           <button
             type="button"
@@ -705,13 +706,6 @@ function MemberBilling({ registrations, payments, pendingCheckouts, error, onSta
                 <div><dt>Membership fee</dt><dd>{money(priceAsNumber(registration.price))}</dd></div>
                 <div><dt>Paid</dt><dd>{money(registration.amountPaid)}</dd></div>
                 <div><dt>Balance</dt><dd>{money(balance)}</dd></div>
-                {Number(registration.discountAmount) > 0 && (
-                  <div className="dashboard-member-discount">
-                    <dt>Discount {registration.discountCode ? `(${registration.discountCode})` : ''}</dt>
-                    <dd>−{money(registration.discountAmount)}</dd>
-                    {registration.originalPrice && <small>Original fee: {registration.originalPrice} ETB</small>}
-                  </div>
-                )}
               </dl>
               {canPay && checkout ? (
                 <div className="dashboard-member-checkout">
@@ -728,7 +722,7 @@ function MemberBilling({ registrations, payments, pendingCheckouts, error, onSta
                     Amount to pay (ETB)
                     <input
                       type="number"
-                      min="0.01"
+                      min="1"
                       max={balance}
                       step="0.01"
                       value={paymentAmounts[registration._id] ?? balance.toFixed(2)}
@@ -740,7 +734,7 @@ function MemberBilling({ registrations, payments, pendingCheckouts, error, onSta
                     />
                   </label>
                   <button className="dashboard-button primary" disabled={busyId === registration._id}>
-                    {busyId === registration._id ? 'Preparing…' : 'Pay online with Chapa'}
+                    {busyId === registration._id ? 'Preparing…' : 'Pay with Telebirr through Chapa'}
                   </button>
                 </form>
               ) : null}
@@ -1251,7 +1245,7 @@ function MemberSettings({ profile, onBack, onSave, saving, error }) {
               />
             </label>
             <label className="dashboard-preference-row">
-              <span><strong>Gym news and offers</strong><small>Occasional news and promotional updates</small></span>
+              <span><strong>Gym news and updates</strong><small>Occasional news and gym updates</small></span>
               <input
                 type="checkbox"
                 checked={Boolean(form.preferences.gymNewsEmails)}
@@ -1630,7 +1624,16 @@ function MemberHome({
   onLogout, error, onSaveProfile, saving, settingsError
 }) {
   const [activeView, setActiveView] = useState('overview');
-  const activeNavigation = memberNavigation.find((item) => item.id === activeView);
+  const hasPaidChapaMembership = registrations.some((registration) =>
+    registration.paymentMethod === 'chapa' && registration.paymentStatus === 'PAID'
+  );
+  const visibleNavigation = memberNavigation.filter((item) =>
+    item.id !== 'membership' || hasPaidChapaMembership
+  );
+  const visibleActiveView = activeView === 'membership' && !hasPaidChapaMembership
+    ? 'overview'
+    : activeView;
+  const activeNavigation = visibleNavigation.find((item) => item.id === visibleActiveView);
 
   return (
     <div className="dashboard-member-shell dashboard-member-layout">
@@ -1641,11 +1644,11 @@ function MemberHome({
           <div><strong>{profile.fullName}</strong><small>{profile.memberId}</small></div>
         </div>
         <nav className="dashboard-member-nav" aria-label="Member dashboard">
-          {memberNavigation.map((item) => (
+          {visibleNavigation.map((item) => (
             <button
               key={item.id}
-              className={activeView === item.id ? 'active' : ''}
-              aria-current={activeView === item.id ? 'page' : undefined}
+              className={visibleActiveView === item.id ? 'active' : ''}
+              aria-current={visibleActiveView === item.id ? 'page' : undefined}
               onClick={() => setActiveView(item.id)}
             >
               <span aria-hidden="true">{item.icon}</span>{item.label}
@@ -1661,7 +1664,7 @@ function MemberHome({
         <main className="dashboard-member-main">
           {error && <p className="dashboard-alert error" role="alert">{error}</p>}
           {paymentNotice && <p className="dashboard-alert success" role="status">{paymentNotice}</p>}
-          {activeView === 'profile' ? (
+          {visibleActiveView === 'profile' ? (
             <MemberSettings
               profile={profile}
               onBack={() => setActiveView('overview')}
@@ -1669,7 +1672,7 @@ function MemberHome({
               saving={saving}
               error={settingsError}
             />
-          ) : activeView === 'workouts' ? (
+          ) : visibleActiveView === 'workouts' ? (
             <MemberWorkoutPlans
               classes={classes}
               classesError={classesError}
@@ -1680,7 +1683,7 @@ function MemberHome({
             />
           ) : (
             <MemberOverview
-              activeView={activeView}
+              activeView={visibleActiveView}
             profile={profile}
             registrations={registrations}
             plans={plans}
@@ -1836,7 +1839,7 @@ export default function MemberDashboard() {
     }
   };
 
-  const completePaymentReturn = async () => {
+  const completePaymentReturn = async (refreshMember = true) => {
     const reference = paymentReturnReference.current;
     if (!reference || paymentReturnHandled.current) return;
     paymentReturnHandled.current = true;
@@ -1852,7 +1855,7 @@ export default function MemberDashboard() {
       } else {
         setPaymentNotice(`Payment status: ${result.status}. Contact your branch if you have already paid.`);
       }
-      await loadMember();
+      if (refreshMember) await loadMember();
     } catch (paymentError) {
       setPaymentNotice(paymentError.message || 'We could not verify your payment yet. Contact your branch with your payment reference.');
     } finally {
@@ -1871,7 +1874,9 @@ export default function MemberDashboard() {
         return null;
       })
       .catch((authError) => {
-        if (active && authError.message !== 'Please sign in to continue.') {
+        if (active && authError.message === 'Please sign in to continue.') {
+          completePaymentReturn(false);
+        } else if (active) {
           setError(authError.message || 'Unable to load your member account.');
         }
       })
@@ -1991,7 +1996,7 @@ export default function MemberDashboard() {
   };
 
   if (checking) return <div className="dashboard-loading">Loading member portal…</div>;
-  if (!profile) return <MemberAuth onSubmit={submit} error={error} busy={busy} />;
+  if (!profile) return <MemberAuth onSubmit={submit} error={error} busy={busy} paymentNotice={paymentNotice} />;
   return (
     <MemberHome
       profile={profile}
